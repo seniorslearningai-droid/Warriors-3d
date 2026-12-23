@@ -1,0 +1,25 @@
+# Goldpelt of the Wildwood
+
+An original 3D platform game for the web browser. Goldpelt, an orange clay cat with a light in his tail, carries fireflies home through two levels.
+
+## Play
+
+Open `index.html` in a web browser. You need an internet connection, because the game loads its 3D library (three.js) and fonts from the web.
+
+| Action | Controls |
+|---|---|
+| Move | WASD or arrow keys |
+| Jump | Space, Z or left click (hold to go higher) |
+| Pounce | Shift, J or right click, also in mid-air |
+| Climb | Run into ivy |
+| Pause | Esc or P |
+
+A gamepad or touch screen can be used too.
+
+## In the game
+
+- Level one, Fernlight Crossing, and level two, Hushwater Hollow
+- Fireflies, hidden feathers and a boss in each level
+- Paw coins to spend on outfits, tail glows and powers
+
+Coins and best times are saved in your own browser.
