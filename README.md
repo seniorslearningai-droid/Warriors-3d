@@ -4,7 +4,9 @@ An original 3D platform game for the web browser. Goldpelt, an orange clay cat w
 
 ## Play
 
-Open `index.html` in a web browser. You need an internet connection, because the game loads its 3D library (three.js) and fonts from the web.
+Play online: https://seniorslearningai-droid.github.io/Warriors-3d/
+
+Or open `index.html` in a web browser. You need an internet connection, because the game loads its 3D library (three.js) and fonts from the web.
 
 | Action | Controls |
 |---|---|
