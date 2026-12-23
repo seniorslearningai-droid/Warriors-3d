@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Goldpelt of the Wildwood</title>
-<meta name="claude:search" content="A 3D platformer about Goldpelt, an orange clay cat with a glowing tail. The player runs, jumps, pounces and climbs through two levels, a forest at dusk and a moonlit hollow, gathering fireflies, feathers and paw coins that buy outfits and powers in a shop, riding steam vents and a river leaf, and outwitting a boar and an owl. Works with keyboard, gamepad or touch. Also called a cat game, 3D jump and run, or collectathon.">
+<meta name="claude:search" content="A 3D platformer about Goldpelt, an orange clay cat with a glowing tail. The player runs, jumps, pounces and climbs through two levels, a forest at dusk and a moonlit hollow, gathering fireflies, feathers and paw coins that buy outfits and powers in a shop, playing with friends by den code, riding steam vents and a river leaf, and outwitting a boar and an owl. Works with keyboard, gamepad or touch. Also called a cat game, 3D jump and run, or collectathon.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700&display=swap">
 <style>
@@ -44,6 +44,10 @@ dt{font-weight:700;color:var(--glow)}dd{margin:0}
 #shop h2{font-size:clamp(26px,3.4vw,36px)}#purse{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;margin-top:8px}#purse svg{width:28px;height:28px}
 #goods{list-style:none;margin:0;padding:0 6px 0 0;overflow-y:auto;flex:1;min-height:0}#goods li{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #ffffff22}#goods b,#goods span{display:block}#goods b{font-size:17px}#goods span{font-size:14px;line-height:1.35;color:#d5d6ea}
 #goods button{font-size:14px;padding:8px 10px;min-height:44px}#goods button:disabled{background:#ffffff14;color:#c3c6dd;cursor:default}
+#fin,#fon{display:grid;gap:14px}#friends label{display:grid;gap:5px;text-align:left;font-weight:700}#friends select,#friends input{font:500 17px Figtree,system-ui,sans-serif;min-height:48px;width:100%;border-radius:14px;border:2px solid #ffffff40;background:#121a35;color:var(--ink);padding:8px 14px}#friends input{text-transform:uppercase}#friends :is(select,input):focus-visible{outline:3px solid #fff}
+#fjoin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}#fcode{font:400 46px Caprasimo,Georgia,serif;letter-spacing:.08em;color:var(--glow);user-select:text;-webkit-user-select:text}#fsay:empty{display:none}
+#fr1{background:#7fd8b0}#fr1:hover{background:#a2e8c8}
+#says{position:fixed;right:16px;top:70px;display:grid;gap:6px}#says button{min-height:44px;padding:6px 14px;font-size:14px;background:#1d2747c4;color:var(--ink)}
 #shop1{background:#f0905f}#shop1:hover{background:#ffab7f}
 #fade{position:fixed;inset:0;background:#1d2747;opacity:0;pointer-events:none;transition:opacity .3s}
 #touch{position:fixed;inset:auto 0 0;height:190px;pointer-events:none}
@@ -54,8 +58,9 @@ dt{font-weight:700;color:var(--glow)}dd{margin:0}
 #tj{right:20px;bottom:70px}#tp{right:114px;bottom:22px;background:var(--rose)!important;color:#fff}
 .touching #hint{bottom:210px}.tc,.touching .kb{display:none}.touching .tc{display:block}
 @media(max-aspect-ratio:1/1){#title{justify-content:flex-end;background:linear-gradient(0deg,#1d2747f2 45%,#1d274700 80%);gap:12px}#shop{inset:auto 0 0 0;width:auto;height:62%;border-radius:24px 24px 0 0;padding:18px 20px;gap:10px}}
+@media(max-width:1000px){#frp:not([hidden])~#clock,#frp:not([hidden])~#mute{display:none}#frp:not([hidden])~#pauseb{margin-left:auto}}
 @media(max-width:820px){#mute{display:none}#pauseb{margin-left:auto}}
-@media(max-width:600px){#shop>p{display:none}#hud{gap:6px;font-size:15px;inset:10px 10px auto}#hud>div{padding:4px 9px}#hud button{padding:6px 9px;font-size:13px;white-space:nowrap}#clock{display:none!important}#hud svg{width:15px}#hud>div{gap:3px}}
+@media(max-width:600px){#shop>p{display:none}#hud{gap:6px;font-size:15px;inset:10px 10px auto}#hud>div{padding:4px 9px}#hud button{padding:6px 9px;font-size:13px;white-space:nowrap}#clock{display:none!important}#hud{flex-wrap:wrap}#says{top:112px}#hud svg{width:15px}#hud>div{gap:3px}}
 @media(prefers-reduced-motion:reduce){#hint,#fade{transition:none}}
 </style>
 </head>
@@ -66,21 +71,27 @@ dt{font-weight:700;color:var(--glow)}dd{margin:0}
   <div aria-label="Fireflies"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd166" opacity=".35"/><circle cx="12" cy="12" r="5" fill="#ffe9a8"/></svg><span id="ff">0</span></div>
   <div aria-label="Paw coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d9683f"/><circle cx="12" cy="12" r="9" fill="#f0905f"/><g fill="#fff0d6"><ellipse cx="12" cy="15" rx="4" ry="3.2"/><circle cx="6.8" cy="11" r="1.7"/><circle cx="10" cy="7.8" r="1.8"/><circle cx="14" cy="7.8" r="1.8"/><circle cx="17.2" cy="11" r="1.7"/></g></svg><span id="pc">0</span></div>
   <div id="fe" aria-label="Feathers"></div>
+  <div id="frp" aria-label="Den code and cats" hidden><span id="fr"></span></div>
   <div id="clock">0:00</div>
   <button id="mute">Sound on</button><button id="pauseb">Pause</button>
 </div>
 <div id="boss" hidden>Old Gnash<div><i></i><i></i><i></i></div></div>
 <div id="hint" style="opacity:0" role="status"></div>
 <div id="touch" hidden><div id="stick"><i></i></div><button id="tp">Pounce</button><button id="tj">Jump</button></div>
+<div id="says" hidden></div>
 <div id="fade"></div>
 <section id="title">
   <h1>Goldpelt of the Wildwood</h1>
   <p>The Lantern Tree has gone dark. Goldpelt, the only cat with a light in his tail, sets out to carry the fireflies home.</p>
-  <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button></div>
+  <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button><button id="fr1" hidden>Play with friends<small>Share a den code</small></button></div>
   <dl><dt>Move</dt><dd class="kb">WASD or arrow keys</dd><dd class="tc">Left stick</dd><dt>Jump</dt><dd class="kb">Space, Z or left click. Hold to go higher</dd><dd class="tc">Jump button, hold to go higher</dd><dt>Pounce</dt><dd class="kb">Shift, J or right click, also in the air</dd><dd class="tc">Pounce button, also in the air</dd><dt>Climb</dt><dd>Run into ivy</dd></dl>
 </section>
-<section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="restart" class="quiet">Start the level over</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
+<section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="restart" class="quiet">Start the level over</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
 <section id="shop" hidden><header><h2>Pocket's Trading Stump</h2><p id="purse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d9683f"/><circle cx="12" cy="12" r="9" fill="#f0905f"/><g fill="#fff0d6"><ellipse cx="12" cy="15" rx="4" ry="3.2"/><circle cx="6.8" cy="11" r="1.7"/><circle cx="10" cy="7.8" r="1.8"/><circle cx="14" cy="7.8" r="1.8"/><circle cx="17.2" cy="11" r="1.7"/></g></svg><span id="sc">0</span> paw coins</p></header><p>Pocket the magpie swaps treasures for paw coins. Find them in every level, bop creatures for one each, and beat a boss for ten.</p><ul id="goods"></ul><button id="shopx">Back</button></section>
+<section id="friends" class="panel" hidden><div><h2>Play with friends</h2>
+<div id="fin"><p>Everyone who enters the same den code plays in the same forest.</p><label for="fname">Your cat's name<select id="fname"></select></label><label for="ffur">Fur colour<select id="ffur"></select></label><button id="fnew">Make a new den</button><form id="fjoin"><label for="fkey">Or enter a friend's code<input id="fkey" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button>Join</button></form></div>
+<div id="fon" hidden><p>Your den code</p><strong id="fcode"></strong><p id="fcount"></p><p>Go back and pick a level. Press 1 to 4, or tap the buttons, to talk.</p><button id="fleave" class="quiet">Leave the den</button></div>
+<p id="fsay" role="status"></p><button id="fback" class="quiet">Back</button></div></section>
 <section id="won" class="panel" hidden><div><h2 id="wonh">The Lantern Tree is lit</h2><p id="wonline"></p><dl><dt>Time</dt><dd id="wt"></dd><dt>Best time</dt><dd id="wb"></dd><dt>Fireflies</dt><dd id="wf"></dd><dt>Feathers</dt><dd id="wq"></dd></dl><button id="next">Play level two</button><button id="again">Play again</button><button id="shop3" class="quiet">Spend paw coins</button><button id="menu2" class="quiet">Choose a level</button></div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -639,10 +650,72 @@ function stock(){$('sc').textContent=W.coins;$('goods').innerHTML=GOODS.map(g=>{
 function openShop(){wake();if(S.mode==='win')toTitle();stock();for(const i of['title','paused','won'])$(i).hidden=true;$('shop').hidden=false;$('shopx').focus()}
 $('goods').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)trade(b.dataset.id)};
 
+
+/* ---------- Play with friends (Firebase Realtime Database) ----------
+   Only list numbers and positions are ever sent: no typed names, no chat. */
+const FB={apiKey:'AIzaSyC4xZGDZV9UGgiAHz2khQ1sEIzOr-RT7Lo',authDomain:'warriors-3d-game.firebaseapp.com',databaseURL:'https://warriors-3d-game-default-rtdb.firebaseio.com',projectId:'warriors-3d-game',appId:'1:1084415453344:web:7ec3e97bd7af114e7b81c5'};
+const NAMES=['Goldpelt','Biscuit','Pickle','Waffles','Noodle','Marmalade','Pebbles','Button','Mochi','Truffle','Dumpling','Sprocket','Peanut','Muffin','Zigzag','Bubbles','Pumpkin','Tofu','Doodle','Jellybean','Pretzel','Cocoa','Kiwi','Banjo','Socks'];
+const FURS=[['Orange',FUR],['Cream','#ffe3b8'],['Grey','#9aa0b5'],['Midnight','#4b4560'],['Brown','#a5673f'],['White','#fbf7f0'],['Blue','#7fb4ea'],['Pink','#f59abb']];
+const SAY=['Hello!','Meow!','Follow me!','Well done!'],MAXP=12;
+const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),busy:false};
+try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
+bod.name='bod';head.name='head';legs.forEach((g,i)=>g.name='leg'+i);tail.forEach((g,i)=>g.name='tail'+i);for(const k in outfit)outfit[k].name='o_'+k;
+const furM=M(FUR),earM=M('#f7951a');
+function sign(text,bg){const c=document.createElement('canvas');c.width=320;c.height=80;const g=c.getContext('2d');g.font='700 40px Figtree,system-ui,sans-serif';const w=Math.min(310,g.measureText(text).width+44);g.fillStyle=bg;g.beginPath();g.moveTo(160-w/2+30,8);g.arcTo(160+w/2,8,160+w/2,72,30);g.arcTo(160+w/2,72,160-w/2,72,30);g.arcTo(160-w/2,72,160-w/2,8,30);g.arcTo(160-w/2,8,160+w/2,8,30);g.fill();g.fillStyle=bg==='#ffd166'?'#2a1d3a':'#fff6e6';g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,42,300);
+  const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(2.4,.6,1);return s}
+function makePeer(v){const g=cat.clone(true),fur=new THREE.MeshToonMaterial({color:C(FURS[v.c][1]),gradientMap:rampT}),tip=tipM.clone(),q={g,part:{},v,x:v.x,y:v.y,z:v.z,a:v.a,ph:0,k:v.k,bub:null,bt:0,own:[fur,tip]};
+  g.traverse(o=>{if(o.name)q.part[o.name]=o;if(o.isSprite){o.material=glowM.clone();q.glow=o;q.own.push(o.material)}else if(o.isMesh){if(o.material===furM||o.material===earM)o.material=fur;else if(o.material===tipM)o.material=tip}});q.tip=tip;
+  q.tag=sign(NAMES[v.n],'#1d2747');q.tag.position.y=2.15;g.add(q.tag);g.visible=false;scene.add(g);wearPeer(q);return q}
+function wearPeer(q){const on=GOODS.filter((_,i)=>q.v.o>>i&1).map(i=>i.id);for(const k in outfit)q.part['o_'+k].visible=on.includes(k);const t=TAIL[on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];q.tip.color.copy(C(t[0]));q.tip.emissive.copy(C(t[1]));q.glow.material.color.set(t[0])}
+const drain=s=>{s.material.map.dispose();s.material.dispose()};
+function dropPeer(id){const q=MP.peers.get(id);if(!q)return;scene.remove(q.g);q.own.forEach(m=>m.dispose());drain(q.tag);if(q.bub)drain(q.bub);MP.peers.delete(id);crowd()}
+// Everything received is checked before use; anything odd is ignored.
+function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,FURS.length-1],['l',0,LV.length],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
+  for(const k of['x','y','z','a']){if(!Number.isFinite(r[k])||Math.abs(r[k])>500)return null;v[k]=r[k]}return v}
+function gotPeer(id,raw){if(id===MP.me)return;const v=raw&&readPeer(raw);if(!v){dropPeer(id);return}let q=MP.peers.get(id);
+  if(q&&(q.v.n!==v.n||q.v.c!==v.c)){dropPeer(id);q=null}
+  if(!q){if(MP.peers.size>=MAXP-1)return;q=makePeer(v);MP.peers.set(id,q);crowd()}
+  if(v.l!==q.v.l||Math.hypot(v.x-q.x,v.y-q.y,v.z-q.z)>12)Object.assign(q,{x:v.x,y:v.y,z:v.z});const o=q.v.o;q.v=v;q.seen=performance.now();if(o!==v.o)wearPeer(q);
+  if(v.k!==q.k){q.k=v.k;speak(q,q.g,SAY[v.e]);if(v.l===S.lv&&S.mode==='play')tone(660,.16,'sine',.12,880)}}
+function speak(q,g,text){if(q.bub){g.remove(q.bub);drain(q.bub)}q.bub=sign(text,'#ffd166');q.bub.position.y=2.8;g.add(q.bub);q.bt=2.6}
+const mine={bub:null,bt:0};
+function emote(i){if(!MP.room||S.mode!=='play'||mine.bt>1.8)return;MP.e=i;MP.k++;speak(mine,cat,SAY[i]);tone(660,.16,'sine',.12,880)}
+function friends(dt){const now=performance.now();
+  for(const o of[mine,...MP.peers.values()])if(o.bub&&(o.bt-=dt)<=0){(o.g||cat).remove(o.bub);drain(o.bub);o.bub=null}
+  for(const[id,q]of MP.peers){if(now-q.seen>35000){dropPeer(id);continue}const v=q.v,see=v.l===S.lv&&S.mode!=='title';q.g.visible=see;if(!see)continue;
+    const k=1-Math.exp(-dt*11),ox=q.x,oz=q.z;q.x=lerp(q.x,v.x,k);q.y=lerp(q.y,v.y,k);q.z=lerp(q.z,v.z,k);let da=v.a-q.a;da=Math.atan2(Math.sin(da),Math.cos(da));q.a+=da*k;q.g.position.set(q.x,q.y,q.z);q.g.rotation.y=q.a;
+    const mv=clamp(Math.hypot(q.x-ox,q.z-oz)/dt/8,0,1);q.ph+=dt*(4+mv*15);const b=q.part.bod;b.scale.set(1,1,1);b.rotation.x=lerp(b.rotation.x,v.s===2?-1.35:v.s===3?.12:0,k);b.position.y=v.s?0:Math.abs(Math.sin(q.ph))*.09*mv;
+    for(let i=0;i<4;i++){const f=i<2;q.part['leg'+i].rotation.x=v.s===1?(f?-.75:.75):v.s===3?(f?-1.35:1.35):v.s===2?Math.sin(S.t*13+(i%3?0:3.14))*.7:Math.sin(q.ph+(i===1||i===2?.5:0)+(f?0:2.6))*.95*mv}
+    for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0)}}
+function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+n:'';$('frp').hidden=$('says').hidden=!MP.room;$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
+const news=t=>$('fsay').textContent=t;
+function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:S.lv,x:r(P.x),y:r(P.y),z:r(P.z),a:r(Math.atan2(Math.sin(P.a),Math.cos(P.a))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
+function send(){if(!MP.ref)return;const o=myState(),j=JSON.stringify(o),now=performance.now();if(j===MP.last&&now-MP.at<10000)return;MP.last=j;MP.at=now;o.t=firebase.database.ServerValue.TIMESTAMP;MP.ref.set(o).catch(()=>{})}
+setInterval(send,125);
+const load=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=()=>n(new Error('load'));document.head.append(e)});
+const soon=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),ms))]);
+async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding the den…');
+  try{const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';if(!window.firebase?.database){await load(u+'app-compat.js');await Promise.all([load(u+'auth-compat.js'),load(u+'database-compat.js')])}
+    if(!firebase.apps.length)firebase.initializeApp(FB);const who=await soon(firebase.auth().signInAnonymously(),12000);MP.me=who.user.uid;
+    const den=firebase.database().ref('rooms/'+code),snap=await soon(den.once('value'),12000);if(snap.numChildren()>=MAXP&&!snap.hasChild(MP.me)){news('That den is full. Twelve cats is the most.');return}
+    MP.den=den;MP.ref=den.child(MP.me);MP.room=code;MP.last='';const seen=s=>gotPeer(s.key,s.val());den.on('child_added',seen);den.on('child_changed',seen);den.on('child_removed',s=>dropPeer(s.key));
+    MP.con=firebase.database().ref('.info/connected');MP.con.on('value',s=>{if(s.val()&&MP.ref){MP.ref.onDisconnect().remove();MP.last=''}});furM.color.copy(C(FURS[MP.c][1]));earM.color.copy(C(FURS[MP.c][1]));crowd();news('')}
+  catch(e){console.warn('friends:',e.code||e.message);news(e.message==='load'?'Playing with friends only works on the web version of this game.':'Could not reach the den. Check your internet and try again.')}
+  finally{MP.busy=false}}
+function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';furM.color.copy(C(FUR));earM.color.copy(C('#f7951a'));crowd();news('')}
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
+$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;
+$('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}};
+$('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
+$('fleave').onclick=leave;$('fback').onclick=show;$('says').innerHTML=SAY.map((s,i)=>`<button data-i="${i}">${s}</button>`).join('');$('says').onclick=e=>{const b=e.target.closest('button');if(b){emote(+b.dataset.i);b.blur()}};
+function openFriends(){wake();if(S.mode==='win')toTitle();for(const i of['title','paused','won'])$(i).hidden=true;$('friends').hidden=false;crowd();$('fback').focus()}
+for(const i of['fr1','fr2'])$(i).onclick=openFriends;
+addEventListener('keydown',e=>{const m=/^Digit([1-4])$/.exec(e.code);if(m&&!e.repeat&&S.mode==='play')emote(m[1]-1)});
+
 /* ---------- Input ---------- */
 const map={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',ShiftLeft:'p',ShiftRight:'p',KeyJ:'p',KeyX:'p',KeyZ:'j',KeyK:'j',KeyC:'j',Enter:'j'};
 const pressJump=()=>P.buf=.13,pressPounce=()=>P.pb=.13;
-addEventListener('keydown',e=>{const k=map[e.code];if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(S.mode==='play')pause();else if(S.mode==='pause')resume();return}if(e.code==='KeyM'&&!e.repeat)mute();
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k=map[e.code];if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(S.mode==='play')pause();else if(S.mode==='pause')resume();return}if(e.code==='KeyM'&&!e.repeat)mute();
   if(!k||S.mode!=='play')return;e.preventDefault();if(!e.repeat){if(k==='j')pressJump();if(k==='p')pressPounce()}keys[k]=true});
 addEventListener('keyup',e=>{const k=map[e.code];if(k)keys[k]=false});
 // Mouse buttons jump and pounce too: many keyboards cannot send two arrows and Space together.
@@ -657,7 +730,7 @@ function gather(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.u?1:0)-(keys.d?1
   st.onpointerdown=e=>{id=e.pointerId;st.setPointerCapture(id);mv(e)};st.onpointermove=e=>{if(e.pointerId===id)mv(e)};st.onpointerup=st.onpointercancel=()=>{id=null;joy.x=joy.y=0;nub.style.transform=''};
   $('tj').onpointerdown=e=>{e.preventDefault();joy.jump=true;pressJump()};$('tj').onpointerup=$('tj').onpointercancel=$('tj').onpointerleave=()=>joy.jump=false;$('tp').onpointerdown=e=>{e.preventDefault();pressPounce()};
   const on=()=>{document.body.classList.add('touching');$('touch').hidden=S.mode!=='play'};addEventListener('pointerdown',e=>{if(e.pointerType==='touch')on()});if(matchMedia('(hover:none) and (pointer:coarse)').matches)document.body.classList.add('touching')}
-function show(){const p=S.mode==='play';$('title').hidden=S.mode!=='title';$('hud').hidden=S.mode==='title';$('paused').hidden=S.mode!=='pause';$('won').hidden=$('shop').hidden=true;$('touch').hidden=!p||!touchy();if(p)document.activeElement?.blur()}
+function show(){const p=S.mode==='play';$('title').hidden=S.mode!=='title';$('hud').hidden=S.mode==='title';$('paused').hidden=S.mode!=='pause';$('won').hidden=$('shop').hidden=$('friends').hidden=true;$('says').hidden=!p||!MP.room;$('touch').hidden=!p||!touchy();if(p)document.activeElement?.blur()}
 function begin(n){wake();if(n)setLevel(n);fresh();S.mode='play';S.hp=maxHp();hud();show()}
 function pause(){S.mode='pause';drop();show();$('resume').focus()}
 function resume(){wake();S.mode='play';P.buf=P.pb=0;show()}
@@ -672,6 +745,7 @@ function tick(){S.t+=DT;
   if(S.mode==='play'){S.time+=DT;world(DT);player(DT);creatures(DT);cur===L1?gnash(DT):hush(DT);gadgets(DT);pickups(DT);money(DT);hint();
     if(S.dead){S.dead-=DT;if(S.dead<=0){if(S.hp<=0){S.hp=maxHp();S.ff=Math.max(0,S.ff-10)}spawn();$('fade').style.opacity=0}}}
   else if(S.mode==='win'){S.winT+=DT;P.vx=P.vz=0;P.a=lerp(P.a,Math.atan2(cam.position.x-P.x,cam.position.z-P.z),.05);cur.lampG.forEach((g,i)=>g.visible=S.winT>i*.12);hemi.intensity=Math.min(1,cur.hemi+S.winT*.1);if(cur.bloom)cur.bloom.scale.setScalar(lerp(cur.bloom.scale.x,1.18,.03));pickups(DT);if(S.winT>3.2&&$('won').hidden){$('won').hidden=false;$('touch').hidden=true;$(S.lv<LV.length?'next':'again').focus()}}
+  friends(DT);
   if(S.mode!=='pause'){pose(DT);camera(DT);if(S.mode!=='play')money(0)}}
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:50;cam.updateProjectionMatrix();camSnap=true}
 addEventListener('resize',size);size();
@@ -680,13 +754,13 @@ function ease(ms){slow=ms>24&&ms<400?slow+1:Math.max(0,slow-2);if(slow<30||quali
   if(quality===1)R.setPixelRatio(Math.min(devicePixelRatio,1));else if(quality===2){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null;R.shadowMap.type=THREE.PCFShadowMap;R.setPixelRatio(.8)}else{sun.castShadow=false;R.setPixelRatio(.65)}size()}
 function frame(n){requestAnimationFrame(frame);ease(n-last);acc=Math.min(acc+(n-last)/1000,.1);last=n;gather();while(acc>=DT){tick();acc-=DT}music();if(S.mode==='play')$('clock').textContent=mmss(S.time);if(quality)R.shadowMap.needsUpdate=odd=!odd;R.render(scene,cam)}
 
-function boot(d){d=d||{};dress();$('shop1').hidden=false;setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;boarG.position.set(0,13,-177);
+function boot(d){d=d||{};dress();$('shop1').hidden=$('fr1').hidden=false;setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;boarG.position.set(0,13,-177);
   if(d.cp>=0||d.time>0){begin(d.lv===2?2:1);S.time=d.time;S.ff=d.ff|0;(d.f||[]).forEach(i=>{if(flies[i]&&!flies[i].spare){flies[i].got=true;flies[i].s.visible=false}});(d.q||[]).forEach(i=>{if(feathers[i]){feathers[i].got=true;feathers[i].g.visible=false}});if(d.cp>=0)light(Math.min(d.cp,cps.length-1));S.beaten=!!d.b;if(S.beaten){boar.s=owl.s='sleep';boar.t=owl.t=1;boar.hp=owl.hp=0}spawn();pause()}
   $('play').disabled=false;$('play').innerHTML='Level one<small>Fernlight Crossing</small>';$('play2').hidden=false;requestAnimationFrame(n=>{last=n;frame(n)})}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S.mode==='play'||S.mode==='pause'?{lv:S.lv,cp:S.cp,time:S.time,ff:S.ff,b:S.beaten,f:flies.flatMap((f,i)=>f.got?[i]:[]),q:feathers.flatMap((f,i)=>f.got?[i]:[])}:{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.wick={S,P,I,boar,owl,logs,get foes(){return foes},get flies(){return flies},get feathers(){return feathers},get solids(){return solids},get geysers(){return geysers},get chimes(){return chimes},get shards(){return shards},raft:L2.raft,W,trade,openShop,get coins(){return coins},tick,begin,pressJump,pressPounce,R,scene,cam};// handy for playtesting from the console
+window.wick={S,P,I,boar,owl,logs,get foes(){return foes},get flies(){return flies},get feathers(){return feathers},get solids(){return solids},get geysers(){return geysers},get chimes(){return chimes},get shards(){return shards},raft:L2.raft,W,MP,gotPeer,emote,crowd,myState,trade,openShop,get coins(){return coins},tick,begin,pressJump,pressPounce,R,scene,cam};// handy for playtesting from the console
 }
 try{main()}catch(e){console.error(e);$('play').textContent='Could not start';$('title').querySelector('p').textContent='This game needs WebGL and a connection to load its 3D library. Try reloading, or open it in another browser.'}
 }
