@@ -64,6 +64,20 @@ dt{font-weight:700;color:var(--glow)}dd{margin:0}
 @media(max-width:820px){#mute{display:none}#pauseb{margin-left:auto}}
 @media(max-width:600px){#shop>p{display:none}#hud{gap:6px;font-size:15px;inset:10px 10px auto}#hud>div{padding:4px 9px}#hud button{padding:6px 9px;font-size:13px;white-space:nowrap}#clock{display:none!important}#hud svg{width:15px}#hud>div{gap:3px}}
 @media(prefers-reduced-motion:reduce){#hint,#fade{transition:none}}
+body.inDen #hud>div:not(#frp){display:none}
+.inDen #fr:before{content:'Den  ';color:#ffd166}
+.inDen #says{inset:auto auto 20px 50%;transform:translateX(-50%);grid-template-columns:repeat(4,max-content);background:#211932cb;border-radius:24px;padding:9px}
+.inDen #says:before{content:'Say to friends';grid-column:1/-1;text-align:center;font-weight:700}
+.inDen #says button{color:#281b37;background:#ffd166}
+.inDen #says button:nth-child(2){background:#b9a6ff}
+.inDen #says button:nth-child(3){background:#9fdcff}
+.inDen #says button:nth-child(4){background:#ff998c}
+.inDen #says button:hover{filter:brightness(1.12)}
+.inDen #hud #levels{background:#83dfba;color:#241d38}
+@media(max-width:690px),(hover:none){.inDen #says{grid-template-columns:repeat(2,max-content);bottom:10px}.inDen #says button{padding:4px 9px;font-size:13px}}
+@media(max-width:680px) and (hover:none){.inDen #says{bottom:auto;top:62px}}
+@media(max-height:510px){.inDen #says:before{display:none}.inDen #says{bottom:6px;top:auto;gap:3px;padding:4px}.inDen #says button{font-size:12px;min-height:34px;padding:4px 7px}}
+@media(max-width:380px){.inDen #fr{font-size:12px}.inDen #fr:before{content:''}.inDen #hud{gap:3px}}
 </style>
 </head>
 <body>
@@ -75,7 +89,7 @@ dt{font-weight:700;color:var(--glow)}dd{margin:0}
   <div id="fe" aria-label="Feathers"></div>
   <div id="frp" aria-label="Den code and cats" hidden><span id="fr"></span></div>
   <div id="clock">0:00</div>
-  <button id="mute">Sound on</button><button id="pauseb">Pause</button>
+  <button id="levels" hidden>Choose a level</button><button id="mute">Sound on</button><button id="pauseb">Pause</button>
 </div>
 <div id="boss" hidden>Old Gnash<div><i></i><i></i><i></i></div></div>
 <div id="hint" style="opacity:0" role="status"></div>
@@ -85,16 +99,16 @@ dt{font-weight:700;color:var(--glow)}dd{margin:0}
 <section id="title">
   <h1>Goldpelt of the Wildwood</h1>
   <p>The Lantern Tree has gone dark. Goldpelt, the only cat with a light in his tail, sets out to carry the fireflies home.</p>
-  <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="play3" hidden>Level three<small>Frostpine Summit</small></button><button id="play4" hidden>Level four<small>Cinderfall Crater</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button><button id="fr1" hidden>Play with friends<small>Share a den code</small></button></div>
+  <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="play3" hidden>Level three<small>Frostpine Summit</small></button><button id="play4" hidden>Level four<small>Cinderfall Crater</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button><button class="returnDen" hidden>Back to den</button><button id="fr1" hidden>Play with friends<small>Share a den code</small></button></div>
   <dl><dt>Move</dt><dd class="kb">WASD or arrow keys</dd><dd class="tc">Left stick</dd><dt>Jump</dt><dd class="kb">Space, Z or left click. Hold to go higher</dd><dd class="tc">Jump button, hold to go higher</dd><dt>Pounce</dt><dd class="kb">Shift, J or right click, also in the air</dd><dd class="tc">Pounce button, also in the air</dd><dt>Climb</dt><dd>Run into ivy</dd></dl>
 </section>
-<section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="restart" class="quiet">Start the level over</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
+<section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="restart" class="quiet">Start the level over</button><button class="returnDen" hidden>Back to den</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
 <section id="shop" hidden><header><h2>Pocket's Trading Stump</h2><p id="purse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d9683f"/><circle cx="12" cy="12" r="9" fill="#f0905f"/><g fill="#fff0d6"><ellipse cx="12" cy="15" rx="4" ry="3.2"/><circle cx="6.8" cy="11" r="1.7"/><circle cx="10" cy="7.8" r="1.8"/><circle cx="14" cy="7.8" r="1.8"/><circle cx="17.2" cy="11" r="1.7"/></g></svg><span id="sc">0</span> paw coins</p></header><p>Pocket the magpie swaps treasures for paw coins. Find them in every level, bop creatures for one each, and beat a boss for ten.</p><ul id="goods"></ul><button id="shopx">Back</button></section>
 <section id="friends" class="panel" hidden><div><h2>Play with friends</h2>
-<div id="fin"><p>Everyone who enters the same den code plays in the same forest.</p><label for="fname">Your cat's name<select id="fname"></select></label><label for="ffur">Fur colour<select id="ffur"></select></label><button id="fnew">Make a new den</button><form id="fjoin"><label for="fkey">Or enter a friend's code<input id="fkey" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button>Join</button></form></div>
-<div id="fon" hidden><p>Your den code</p><strong id="fcode"></strong><p id="fcount"></p><p>Go back and pick a level. Press 1 to 4, or tap the buttons, to talk.</p><button id="fleave" class="quiet">Leave the den</button></div>
+<div id="fin"><p>Share a code to meet in a tree den. Use the speech buttons to suggest a level, then each choose that level.</p><label for="fname">Your cat's name<select id="fname"></select></label><label for="ffur">Fur colour<select id="ffur"></select></label><button id="fnew">Make a new den</button><form id="fjoin"><label for="fkey">Or enter a friend's code<input id="fkey" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button>Join</button></form></div>
+<div id="fon" hidden><p>Your den code</p><strong id="fcode"></strong><p id="fcount"></p><p>Use Back to den to meet again. Press 1 to 4 or tap a button to talk.</p><button id="fleave" class="quiet">Leave the den</button></div>
 <p id="fsay" role="status"></p><button id="fback" class="quiet">Back</button></div></section>
-<section id="won" class="panel" hidden><div><h2 id="wonh">The Lantern Tree is lit</h2><p id="wonline"></p><dl><dt>Time</dt><dd id="wt"></dd><dt>Best time</dt><dd id="wb"></dd><dt>Fireflies</dt><dd id="wf"></dd><dt>Feathers</dt><dd id="wq"></dd></dl><button id="next">Play level two</button><button id="again">Play again</button><button id="shop3" class="quiet">Spend paw coins</button><button id="menu2" class="quiet">Choose a level</button></div></section>
+<section id="won" class="panel" hidden><div><h2 id="wonh">The Lantern Tree is lit</h2><p id="wonline"></p><dl><dt>Time</dt><dd id="wt"></dd><dt>Best time</dt><dd id="wb"></dd><dt>Fireflies</dt><dd id="wf"></dd><dt>Feathers</dt><dd id="wq"></dd></dl><button id="next">Play level two</button><button id="again">Play again</button><button id="shop3" class="quiet">Spend paw coins</button><button class="returnDen" hidden>Back to den</button><button id="menu2" class="quiet">Choose a level</button></div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -170,7 +184,7 @@ function tree(x,y,z,s=1,cols=LEAF){const h=rnd(5,8)*s;put('trunk',x,y+h/2,z,.55*
 // Each level owns its group and lists; use() makes one of them the current level.
 let cur,root,solids,flies,feathers,foes,thorns,cps,ripples,geysers,chimes,shards,coins;const LV=[];
 let theme={tuft:['#8cc56b','#5da564','#a5cf72'],flower:['#fff0d0','#f2a0b5','#ffd166'],fern:['#3f8f6b','#2f7a6a'],rock:['#a4716a','#7b5058','#b58375']};
-function newLevel(o){const L={root:new THREE.Group(),solids:[],flies:[],feathers:[],foes:[],thorns:[],cps:[],ripples:[],geysers:[],chimes:[],shards:[],coins:[],...o};scene.add(L.root);LV.push(L);return L}
+function newLevel(o,campaign=true){const L={root:new THREE.Group(),solids:[],flies:[],feathers:[],foes:[],thorns:[],cps:[],ripples:[],geysers:[],chimes:[],shards:[],coins:[],...o};scene.add(L.root);if(campaign)LV.push(L);return L}
 function use(L){cur=L;({root,solids,flies,feathers,foes,thorns,cps,ripples,geysers,chimes,shards,coins}=L)}
 const coin=(x,y,d)=>coins.push({x,y,z:-d,o:[x,y,-d],got:false});
 const coinRow=(x,y,d,x2,y2,d2,n)=>{for(let i=0;i<n;i++){const k=n>1?i/(n-1):0;coin(lerp(x,x2,k),lerp(y,y2,k),lerp(d,d2,k))}};
@@ -339,7 +353,7 @@ function wake(){if(ac){ac.resume?.();return}try{ac=new(window.AudioContext||webk
 function tone(f,dur,type='triangle',vol=.2,to,at=0){if(!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03)}
 const sfx={jump:()=>tone(290,.18,'sine',.22,560),pounce:()=>tone(520,.2,'sawtooth',.07,170),fly:()=>{tone(880+S.combo*55,.12,'sine',.16);tone(1320+S.combo*80,.16,'sine',.1,0,.05)},feather:()=>[523,659,784,1175].forEach((f,i)=>tone(f,.35,'triangle',.18,0,i*.09)),hit:()=>tone(210,.32,'square',.1,70),pop:()=>{tone(170,.16,'square',.1,420)},boing:()=>tone(150,.4,'sine',.34,720),thud:()=>tone(95,.4,'triangle',.5,38),lit:()=>[392,587,784].forEach((f,i)=>tone(f,.4,'sine',.16,0,i*.1)),win:()=>[392,494,587,784,988,1175].forEach((f,i)=>tone(f,.9,'triangle',.17,0,i*.15))};
 const scale=[220,261.6,293.7,329.6,392,440,523.3,587.3,659.3];
-function music(){if(!ac||S.mode!=='play')return;if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;while(nextNote<ac.currentTime+.2){const at=nextNote-ac.currentTime,fight=S.fight;
+function music(){if(S.lv===DEN||!ac||S.mode!=='play')return;if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;while(nextNote<ac.currentTime+.2){const at=nextNote-ac.currentTime,fight=S.fight;
   if(step%8===0)tone(cur.bass[(step>>4)%4],fight?.5:1.5,'triangle',.13,0,at);
   if(fight&&step%4===0)tone(62,.14,'sine',.3,42,at);
   if([0,3,4,6,7].includes(step%8)&&Math.random()<.8){walk=clamp(walk+Math.floor(Math.random()*5)-2,0,8);tone(scale[walk],.42,'triangle',.055,0,at)}
@@ -357,7 +371,7 @@ const row=(s,n,m=3)=>[0,1,2,3].slice(0,m).map(i=>s.replace('?',i<n?'':'off')).jo
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const got=()=>feathers.filter(f=>f.got).length;
 const bossOf=()=>[boar,owl,bear,newt][LV.indexOf(cur)],GOAL=['Lantern Tree','Heartroot','Dawn Beacon','Great Hearth'];
-function hud(){$('lives').innerHTML=row(flame,S.hp,maxHp());$('pc').textContent=W.coins;$('ff').textContent=S.ff;$('fe').innerHTML=row(quill,got());[...$('boss').querySelectorAll('i')].forEach((e,i)=>e.className=i<bossOf().hp?'':'off')}
+function hud(){if(S.lv===DEN)return;$('lives').innerHTML=row(flame,S.hp,maxHp());$('pc').textContent=W.coins;$('ff').textContent=S.ff;$('fe').innerHTML=row(quill,got());[...$('boss').querySelectorAll('i')].forEach((e,i)=>e.className=i<bossOf().hp?'':'off')}
 const touchy=()=>document.body.classList.contains('touching');
 const HINTS=[[-9,5,'Follow the fireflies into the wildwood'],[5,10,()=>touchy()?'Hold Jump to leap higher':'Hold Space or left click to leap higher'],[10,19,'Land on beetles to bop them'],[27,33,()=>`Need more reach? Press ${touchy()?'Pounce':'Shift'} in mid-air`],[50,59,()=>`Thornbacks are spiny on top. Press ${touchy()?'Pounce':'Shift'} to bowl them over`],[69,75.2,'Run into the ivy and keep pushing to climb'],[106,113,'Orange leaves sink. Keep moving'],[128,136,'Mind the logs. Jump them or sidestep']];
 let hintNow='';
@@ -366,7 +380,12 @@ function hint(){let h='';const d=-P.z;if(S.mode==='play'){if(S.fight&&cur===L4)h
 
 function spawn(){boarG.position.set(boar.x,13,boar.z);const c=S.cp<0?START:{x:0,y:cps[S.cp].y,z:-cps[S.cp].d};Object.assign(P,{x:c.x,y:c.y+.1,z:c.z,vx:0,vy:0,vz:0,a:Math.PI,dash:0,inv:1.2,climb:false,ground:null,lock:0,buf:0,pb:0});
   if(!S.beaten){S.fight=false;Object.assign(boar,{x:0,z:-177,a:0,s:'wait',t:0,hp:3});owlReset();bearReset();newtReset()}if(L2.raft)Object.assign(L2.raft,{z:L2.raft.z0,go:false});P.ride=null;chimes.forEach(c=>c.t=0);S.dead=0;$('fade').style.opacity=0;camSnap=true;$('boss').hidden=true;hud()}
-function setLevel(n){use(LV[n-1]);S.lv=n;LV.forEach(L=>L.root.visible=L===cur);const k=sky.children,u=k[0].material.uniforms;['a','b','c'].forEach((q,i)=>u[q].value.set(cur.sky[i]));k[1].material.color.copy(C(cur.disc));cur.hills.forEach((h,i)=>k[2+i].material.color.copy(C(h)));
+function setLevel(n){
+  if(n===DEN&&!hollow)hollow=buildHollow();
+  if(hollow)hollow.root.visible=n===DEN;
+  clearSpeech(mine,cat);
+  for(const q of MP.peers.values())clearSpeech(q,q.g);
+  use(n===DEN?hollow:LV[n-1]);S.lv=n;LV.forEach(L=>L.root.visible=L===cur);const k=sky.children,u=k[0].material.uniforms;['a','b','c'].forEach((q,i)=>u[q].value.set(cur.sky[i]));k[1].material.color.copy(C(cur.disc));cur.hills.forEach((h,i)=>k[2+i].material.color.copy(C(h)));
   scene.fog.color.set(cur.fog);hemi.color.copy(C(cur.hemiC[0]));hemi.groundColor.copy(C(cur.hemiC[1]));sun.color.copy(C(cur.sunC));sun.intensity=cur.sunI;tailLight.intensity=cur.tail;$('boss').firstChild.nodeValue=cur.boss}
 function fresh(){Object.assign(S,{time:0,hp:3,ff:0,cp:-1,fight:false,beaten:false,winT:0,combo:0});coins.forEach(c=>{c.got=false;[c.x,c.y,c.z]=c.o});flies.forEach(f=>{[f.x,f.y,f.z]=f.o;f.live=false;f.got=!!f.spare;f.s.visible=!f.spare});feathers.forEach(f=>{f.got=false;f.g.visible=true});foes.forEach(f=>{f.dead=0;f.g.visible=true;f.g.rotation.set(0,0,0);f.g.scale.setScalar(1);f.x=f.hx;f.z=f.hz});logs.forEach(l=>{l.on=false;l.g.visible=false});cps.forEach(c=>{c.lit=false;c.g.visible=false;c.m.color.copy(C('#59608c'));c.m.emissive.set(0)});cur.lampM.emissive.set(0);cur.lampM.color.copy(C('#6b6f96'));cur.lampG.forEach(g=>g.visible=false);hemi.intensity=cur.hemi;cur.bloom?.scale.setScalar(.8);shards.forEach(q=>{q.s='hang';q.h=9.5;q.t=1});wall.forEach(w=>w.s.on=w.g.visible=true);spawn()}
 function light(i){S.cp=i;for(let k=0;k<=i;k++){const c=cps[k];c.lit=true;c.g.visible=true;c.m.color.copy(C('#ffd166'));c.m.emissive.copy(C('#c98a20'))}}
@@ -820,7 +839,7 @@ function pickups(dt){S.comboT-=dt;if(S.comboT<0)S.combo=0;
     if(Math.hypot(P.x-f.x,P.y+.6-f.y,P.z-f.z)<1.15&&!S.dead){f.got=true;f.s.visible=false;S.ff++;S.combo=Math.min(S.combo+1,12);S.comboT=1;sfx.fly();puff(f.x,f.y,f.z,3,'#ffe9a8',2,.08);if(S.ff%25===0&&S.hp<maxHp()){S.hp++;sfx.lit()}hud()}}
   for(const f of feathers){if(f.got)continue;f.g.rotation.y=S.t*1.8;f.g.position.y=f.y+Math.sin(S.t*2)*.15;if(Math.hypot(P.x-f.x,P.y+.6-f.y,P.z-f.z)<1.4&&!S.dead){f.got=true;f.g.visible=false;sfx.feather();puff(f.x,f.y,f.z,16,'#63d6d0',5);hud()}}
   if(S.mode==='play'&&S.beaten&&P.ground&&Math.hypot(P.x,P.z-cur.goal.z)<3.6)win()}
-function win(){S.mode='win';S.winT=0;cur.lampM.color.copy(C('#ffe9a8'));cur.lampM.emissive.copy(C('#e0a030'));sfx.win();$('hint').style.opacity=0;hintNow='';
+function win(){S.mode='win';denControls();S.winT=0;cur.lampM.color.copy(C('#ffe9a8'));cur.lampM.emissive.copy(C('#e0a030'));sfx.win();$('hint').style.opacity=0;hintNow='';
   const key=S.lv===1?'wick-best':'wick-best-'+S.lv;let best=null;try{best=+localStorage.getItem(key)||null;if(!best||S.time<best)localStorage.setItem(key,best=S.time)}catch{best=best||S.time}
   const n=got();$('wt').textContent=mmss(S.time);$('wb').textContent=mmss(best);$('wf').textContent=S.ff+' of '+flies.length;$('wq').textContent=n+' of 3';
   $('wonh').textContent=['The Lantern Tree is lit','The Heartroot is awake','The Dawn Beacon is burning','The Great Hearth is glowing'][S.lv-1];$('next').textContent='Play level '+['','two','three','four'][S.lv];$('next').hidden=S.lv>=LV.length;$('again').className=S.lv<LV.length?'quiet':'';
@@ -843,7 +862,12 @@ function pose(dt){
   for(const r of ripples){r[1]+=dt*.35;const k=r[1]%1;r[0].scale.set(.4+k*2,.2,.4+k*2);r[0].material.opacity=(1-k)*.45}}
 const look=new THREE.Vector3(),want=new THREE.Vector3(),wl=new THREE.Vector3();let camSnap=true,camY=0;
 function camera(dt){const tall=cam.aspect<1,far=tall?1.4:1;
-  if(S.mode==='title'){const s=Math.sin(S.t*.25)*.35;if(tall){want.set(1.3+s,1.9,5.4);wl.set(0,-.35,0)}else{want.set(1+s,1.35,4.3);wl.set(-1.15,.95,0)}}
+  if(S.lv===DEN){
+    const scale=tall?1.34:1;
+    want.set(P.x*.8,7*scale,12*scale+P.z*.83);
+    wl.set(P.x*.8,1.25+Math.max(0,P.y-1)*.6,P.z*.83-.65);
+  }
+  else if(S.mode==='title'){const s=Math.sin(S.t*.25)*.35;if(tall){want.set(1.3+s,1.9,5.4);wl.set(0,-.35,0)}else{want.set(1+s,1.35,4.3);wl.set(-1.15,.95,0)}}
   else if(S.mode==='win'){const a=S.winT*.12;const y=cur.goal.y+4.5;want.set(Math.sin(a)*13,y,cur.goal.z+Math.cos(a)*15);wl.set(0,y,cur.goal.z)}
   else{if(P.ground||P.climb||P.y<camY)camY=lerp(camY,P.y,1-Math.exp(-dt*(P.y<camY?6:4)));if(camSnap)camY=P.y;const z=S.fight?1.28:1;
     want.set(P.x*.72,camY+6.3*far*z,P.z+10.4*far*z);wl.set(P.x*.86,camY+.9,P.z-3.2)}
@@ -859,7 +883,7 @@ const pawT=new THREE.CanvasTexture(pawC);pawT.encoding=THREE.sRGBEncoding;pawT.c
 const coinG=new THREE.CylinderGeometry(.4,.4,.11,26).rotateX(Math.PI/2),coinF=new THREE.MeshBasicMaterial({map:pawT}),coinM=[M('#d9683f',{glow:'#5a2010'}),coinF,coinF];
 LV.forEach(L=>{L.coinMesh=new THREE.InstancedMesh(coinG,coinM,L.coins.length);L.coinMesh.frustumCulled=false;L.root.add(L.coinMesh)});
 const spin=new THREE.Object3D();
-function money(dt){coins.forEach((c,i)=>{const dx=P.x-c.x,dy=P.y+.6-c.y,dz=P.z-c.z,l=Math.hypot(dx,dy,dz);
+function money(dt){if(cur===hollow)return;coins.forEach((c,i)=>{const dx=P.x-c.x,dy=P.y+.6-c.y,dz=P.z-c.z,l=Math.hypot(dx,dy,dz);
     if(!c.got&&!S.dead){if(wears('magnet')&&l<5){const k=Math.min(1,dt*11/l);c.x+=dx*k;c.y+=dy*k;c.z+=dz*k}if(l<1.15){c.got=true;earn(1);puff(c.x,c.y,c.z,4,'#f0905f',2.4,.09)}}
     spin.position.set(c.x,c.y+Math.sin(S.t*2.2+i)*.08,c.z);spin.rotation.y=S.t*2.6+i*.4;spin.scale.setScalar(c.got?0:1);spin.updateMatrix();cur.coinMesh.setMatrixAt(i,spin.matrix)});cur.coinMesh.instanceMatrix.needsUpdate=true}
 
@@ -904,29 +928,115 @@ const NAMES=['Goldpelt','Jadewind','Silversplash','Nightbreeze','Lollipopkit'];
 const FURS=[['Orange',FUR],['Cream','#ffe3b8'],['Grey','#9aa0b5'],['Midnight','#4b4560'],['Brown','#a5673f'],['White','#fbf7f0'],['Blue','#7fb4ea'],['Pink','#f59abb']];
 const FRIENDS_READY=true;
 const SAY=['Hello!','Meow!','Follow me!','Well done!'],MAXP=12;
+
+// A separate multiplayer space. Keep it out of the four-level campaign.
+const DEN=5, invites=[1,2,3,4].map(n=>"Let's go to level "+n);
+let hollow;
+function buildHollow(){
+  const room=newLevel({...Object.fromEntries(['sky','disc','hills','fog','hemiC','sunC','tail'].map(k=>[k,L1[k]])),sunI:.86,hemi:.95,boss:''},false);
+  use(room);
+  const shape=(geo,c,...args)=>mesh(geo,M(c),...args,root);
+  const oval=(c,x,y,z,a,b,d)=>shape(sph,c,x,y,z,a,b,d);
+  const disk=(c,y,r)=>shape(cyl,c,0,y-.05,0,r,.1,r);
+  disk('#9b5b49',-.06,10);
+  disk('#d89561',-.04,8);
+  pad(0,0,10,0,1);
+  // Braided rug with a paw print in the middle.
+  ['#793f56','#ed9872','#ffe4ab','#508589','#336774'].forEach((c,i)=>disk(c,-.03+i*.007,[4.45,4.31,4.08,3.98,3.62][i]));
+  const stitch=new THREE.TorusGeometry(3.83,.045,5,64);
+  shape(stitch,'#ffcf83',0,.01,0,1,1,1).rotation.x=Math.PI/2;
+  oval('#ffd59c',0,0,.6,1.28,.025,.94);
+  for(const x of [-1.38,-.49,.49,1.38])oval('#ffd59c',x,0,Math.abs(x)*.55-1.55,.39,.025,.57);
+  // Bark, moss, lanterns and cushions around the cutaway wall.
+  for(let i=-14;i<=14;i++){
+    const a=i*Math.PI/24,x=Math.sin(a),z=-Math.cos(a);
+    const h=9.6-6*Math.pow(Math.abs(i)/14,4);
+    shape(cyl,['#864659','#904d50','#99534b'][(i+15)%3],x*9,h/2-.1,z*9,.87,h,.87);
+    oval('#47775a',x*8,.21,z*8,1,.52,1);
+    oval('#78a461',x*7.7,.34,z*7.7,.64,.58,.64);
+    if(i%4===0&&i){
+      const y=4.1+Math.cos(i)*.7;
+      shape(cyl,'#593247',x*7.65,y+3,z*7.65,.05,6,.05);
+      mesh(sph,M('#ffcb59',{glow:'#ff9d31'}),x*7.65,y,z*7.65,.42,.61,.42,root);
+      shape(cone,'#418375',x*7.65,y+.58,z*7.65,.52,.36,.52);
+      const light=glow(3);light.position.set(x*7.5,y,z*7.5);root.add(light);
+    }
+  }
+  const ring=new THREE.TorusGeometry(2.22,.21,10,48);
+  shape(ring,'#e49b5a',0,4.36,-7.67,1,1,1);
+  mesh(new THREE.CircleGeometry(2.22,48),flat('#49477e'),0,4.36,-7.72,1,1,1,root);
+  mesh(sph,flat('#ffecad'),.64,4.99,-7.59,.78,.78,.06,root);
+  for(let i=0;i<19;i++){
+    const r=1.94*Math.sqrt((i+1)/20);
+    mesh(sph,flat('#fff1bd'),r*Math.cos(i*2.4),4.36+r*Math.sin(i*2.4),-7.52,.048,.048,.048,root);
+  }
+  for(const side of [-1,1]){
+    for(let i=0;i<2;i++){
+      const x=side*(5.8-i*2.1),z=-1-i*3.6;
+      oval('#833d55',x,.22,z,1.25,.31,1.11);
+      oval(i?'#f5b455':'#e97887',x,.44,z,1.22,.34,1.08);
+      pad(x,-z,1.1,.73,.73);
+    }
+    for(let i=0;i<3;i++){
+      const x=side*(1.15+i*.65),y=.84+(i%2)*.52;
+      shape(cyl,'#ffdeb6',x,y/2,-6.7,.17,y,.17);
+      oval('#ef6955',x,y,-6.7,.51,.32,.51);
+      oval('#ffeab0',x,y+.16,-6.32,.11,.08,.1);
+    }
+  }
+  return room;
+}
+function denControls(){
+  const inside=S.lv===DEN, playing=S.mode==='play';
+  document.body.classList.toggle('inDen',inside);
+  $('says').hidden=!playing||!MP.room;
+  $('levels').hidden=!inside||!playing;
+  $('restart').hidden=inside;
+  for(const b of document.querySelectorAll('.returnDen'))b.hidden=!MP.room||inside;
+  $('says').querySelectorAll('button').forEach((b,i)=>b.textContent=(inside?invites:SAY)[i]);
+}
+function enterHollow(){
+  if(!MP.room)return;
+  drop();setLevel(DEN);Object.assign(S,{mode:'play',time:0,cp:-1,beaten:false,shake:0});
+  spawn();hemi.intensity=cur.hemi;
+  const spots=[[0,0],[-2.6,0],[2.6,0],[0,-3],[-2.6,-3],[2.6,-3],[0,3],[-2.6,3],[2.6,3],[-5,2],[5,2],[0,-5]];
+  const [x,z]=spots.find(([x,z])=>![...MP.peers.values()].some(({v})=>v.l===DEN&&Math.hypot(x-v.x,z-v.z)<1.8))||spots[0];
+  Object.assign(P,{x,z,a:0,inv:0,wall:null,dashed:false});
+  $('hint').style.opacity=0;hintNow='';show();send();
+}
+function moveInDen(dt){
+  player(dt);
+  const d=Math.hypot(P.x,P.z);
+  if(d>6.5){P.x*=6.5/d;P.z*=6.5/d}
+}
+
 const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),busy:false};
 try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
 bod.name='bod';head.name='head';legs.forEach((g,i)=>g.name='leg'+i);tail.forEach((g,i)=>g.name='tail'+i);for(const k in outfit)outfit[k].name='o_'+k;
 const furM=M(FUR),earM=M('#f7951a');
-function sign(text,bg){const c=document.createElement('canvas');c.width=320;c.height=80;const g=c.getContext('2d');g.font='700 40px Figtree,system-ui,sans-serif';const w=Math.min(310,g.measureText(text).width+44);g.fillStyle=bg;g.beginPath();g.moveTo(160-w/2+30,8);g.arcTo(160+w/2,8,160+w/2,72,30);g.arcTo(160+w/2,72,160-w/2,72,30);g.arcTo(160-w/2,72,160-w/2,8,30);g.arcTo(160-w/2,8,160+w/2,8,30);g.fill();g.fillStyle=bg==='#ffd166'?'#2a1d3a':'#fff6e6';g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,42,300);
-  const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(2.4,.6,1);return s}
-function makePeer(v){const g=cat.clone(true),fur=new THREE.MeshToonMaterial({color:C(FURS[v.c][1]),gradientMap:rampT}),tip=tipM.clone(),q={g,part:{},v,x:v.x,y:v.y,z:v.z,a:v.a,ph:0,k:v.k,bub:null,bt:0,own:[fur,tip]};
+function sign(text,bg){const c=document.createElement('canvas');c.width=640;c.height=160;const g=c.getContext('2d');g.scale(2,2);g.font='700 40px Figtree,system-ui,sans-serif';const w=Math.min(310,g.measureText(text).width+44);g.fillStyle=bg;g.beginPath();g.moveTo(160-w/2+30,8);g.arcTo(160+w/2,8,160+w/2,72,30);g.arcTo(160+w/2,72,160-w/2,72,30);g.arcTo(160-w/2,72,160-w/2,8,30);g.arcTo(160-w/2,8,160+w/2,8,30);g.fill();g.fillStyle=bg==='#ffd166'?'#2a1d3a':'#fff6e6';g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,42,300);
+  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(2.4,.6,1);return s}
+function makePeer(v){const g=cat.clone(true);
+  if(mine.bub)g.remove(g.children[cat.children.indexOf(mine.bub)]);
+  const fur=new THREE.MeshToonMaterial({color:C(FURS[v.c][1]),gradientMap:rampT}),tip=tipM.clone(),q={g,part:{},v,x:v.x,y:v.y,z:v.z,a:v.a,ph:0,k:v.k,bub:null,bt:0,own:[fur,tip]};
   g.traverse(o=>{if(o.name)q.part[o.name]=o;if(o.isSprite){o.material=glowM.clone();q.glow=o;q.own.push(o.material)}else if(o.isMesh){if(o.material===furM||o.material===earM)o.material=fur;else if(o.material===tipM)o.material=tip}});q.tip=tip;
   q.tag=sign(NAMES[v.n],'#1d2747');q.tag.position.y=2.15;g.add(q.tag);g.visible=false;scene.add(g);wearPeer(q);return q}
 function wearPeer(q){const on=GOODS.filter((_,i)=>q.v.o>>i&1).map(i=>i.id);for(const k in outfit)q.part['o_'+k].visible=on.includes(k);const t=TAIL[on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];q.tip.color.copy(C(t[0]));q.tip.emissive.copy(C(t[1]));q.glow.material.color.set(t[0])}
 const drain=s=>{s.material.map.dispose();s.material.dispose()};
 function dropPeer(id){const q=MP.peers.get(id);if(!q)return;scene.remove(q.g);q.own.forEach(m=>m.dispose());drain(q.tag);if(q.bub)drain(q.bub);MP.peers.delete(id);crowd()}
 // Everything received is checked before use; anything odd is ignored.
-function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,FURS.length-1],['l',0,LV.length],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
+function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,FURS.length-1],['l',0,DEN],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
   for(const k of['x','y','z','a']){if(!Number.isFinite(r[k])||Math.abs(r[k])>500)return null;v[k]=r[k]}return v}
 function gotPeer(id,raw){if(id===MP.me)return;const v=raw&&readPeer(raw);if(!v){dropPeer(id);return}let q=MP.peers.get(id);
   if(q&&(q.v.n!==v.n||q.v.c!==v.c)){dropPeer(id);q=null}
   if(!q){if(MP.peers.size>=MAXP-1)return;q=makePeer(v);MP.peers.set(id,q);crowd()}
+  if(v.l!==q.v.l)clearSpeech(q,q.g);
   if(v.l!==q.v.l||Math.hypot(v.x-q.x,v.y-q.y,v.z-q.z)>12)Object.assign(q,{x:v.x,y:v.y,z:v.z});const o=q.v.o;q.v=v;q.seen=performance.now();if(o!==v.o)wearPeer(q);
-  if(v.k!==q.k){q.k=v.k;speak(q,q.g,SAY[v.e]);if(v.l===S.lv&&S.mode==='play')tone(660,.16,'sine',.12,880)}}
-function speak(q,g,text){if(q.bub){g.remove(q.bub);drain(q.bub)}q.bub=sign(text,'#ffd166');q.bub.position.y=2.8;g.add(q.bub);q.bt=2.6}
+  if(v.k!==q.k){q.k=v.k;if(v.l!==S.lv||S.mode!=='play')return;speak(q,q.g,(v.l===DEN?invites:SAY)[v.e]);tone(660,.16,'sine',.12,880)}}
+function clearSpeech(q,g){if(q.bub){g.remove(q.bub);drain(q.bub);q.bub=null}q.bt=0}
+function speak(q,g,text){clearSpeech(q,g);q.bub=sign(text,'#ffd166');if(S.lv===DEN){q.bub.scale.set(4.6,.86,1);q.bub.position.y=3.04}else q.bub.position.y=2.8;g.add(q.bub);q.bt=2.6}
 const mine={bub:null,bt:0};
-function emote(i){if(!MP.room||S.mode!=='play'||mine.bt>1.8)return;MP.e=i;MP.k++;speak(mine,cat,SAY[i]);tone(660,.16,'sine',.12,880)}
+function emote(i){if(!MP.room||S.mode!=='play'||mine.bt>1.8)return;MP.e=i;MP.k++;speak(mine,cat,(S.lv===DEN?invites:SAY)[i]);send();tone(660,.16,'sine',.12,880)}
 function friends(dt){const now=performance.now();
   for(const o of[mine,...MP.peers.values()])if(o.bub&&(o.bt-=dt)<=0){(o.g||cat).remove(o.bub);drain(o.bub);o.bub=null}
   for(const[id,q]of MP.peers){if(now-q.seen>35000){dropPeer(id);continue}const v=q.v,see=v.l===S.lv&&S.mode!=='title';q.g.visible=see;if(!see)continue;
@@ -934,7 +1044,7 @@ function friends(dt){const now=performance.now();
     const mv=clamp(Math.hypot(q.x-ox,q.z-oz)/dt/8,0,1);q.ph+=dt*(4+mv*15);const b=q.part.bod;b.scale.set(1,1,1);b.rotation.x=lerp(b.rotation.x,v.s===2?-1.35:v.s===3?.12:0,k);b.position.y=v.s?0:Math.abs(Math.sin(q.ph))*.09*mv;
     for(let i=0;i<4;i++){const f=i<2;q.part['leg'+i].rotation.x=v.s===1?(f?-.75:.75):v.s===3?(f?-1.35:1.35):v.s===2?Math.sin(S.t*13+(i%3?0:3.14))*.7:Math.sin(q.ph+(i===1||i===2?.5:0)+(f?0:2.6))*.95*mv}
     for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0)}}
-function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+n:'';$('frp').hidden=$('says').hidden=!MP.room;$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
+function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+n+(n===1?' cat':' cats'):'';$('frp').hidden=!MP.room;denControls();$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
 const news=t=>$('fsay').textContent=t;
 function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:S.lv,x:r(P.x),y:r(P.y),z:r(P.z),a:r(Math.atan2(Math.sin(P.a),Math.cos(P.a))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
 function send(){if(!MP.ref)return;const o=myState(),j=JSON.stringify(o),now=performance.now();if(j===MP.last&&now-MP.at<10000)return;MP.last=j;MP.at=now;o.t=firebase.database.ServerValue.TIMESTAMP;MP.ref.set(o).catch(()=>{})}
@@ -945,15 +1055,17 @@ async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding
   try{const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';if(!window.firebase?.database){await load(u+'app-compat.js');await Promise.all([load(u+'auth-compat.js'),load(u+'database-compat.js')])}
     if(!firebase.apps.length)firebase.initializeApp(FB);await firebase.auth().setPersistence('session');const who=await soon(firebase.auth().signInAnonymously(),12000);MP.me=who.user.uid;
     const den=firebase.database().ref('rooms/'+code),snap=await soon(den.once('value'),12000);if(snap.numChildren()>=MAXP&&!snap.hasChild(MP.me)){news('That den is full. Twelve cats is the most.');return}
-    MP.den=den;MP.ref=den.child(MP.me);MP.room=code;MP.last='';const seen=s=>gotPeer(s.key,s.val());den.on('child_added',seen);den.on('child_changed',seen);den.on('child_removed',s=>dropPeer(s.key));
-    MP.con=firebase.database().ref('.info/connected');MP.con.on('value',s=>{if(s.val()&&MP.ref){MP.ref.onDisconnect().remove();MP.last=''}});furM.color.copy(C(FURS[MP.c][1]));earM.color.copy(C(FURS[MP.c][1]));crowd();news('')}
+    MP.den=den;MP.ref=den.child(MP.me);MP.room=code;MP.last='';snap.forEach(s=>{gotPeer(s.key,s.val())});const seen=s=>gotPeer(s.key,s.val());den.on('child_added',seen);den.on('child_changed',seen);den.on('child_removed',s=>dropPeer(s.key));
+    MP.con=firebase.database().ref('.info/connected');MP.con.on('value',s=>{if(s.val()&&MP.ref){MP.ref.onDisconnect().remove();MP.last=''}});furM.color.copy(C(FURS[MP.c][1]));earM.color.copy(C(FURS[MP.c][1]));crowd();news('');enterHollow()}
   catch(e){console.warn('friends:',e.code||e.message);news(e.message==='load'?'Playing with friends only works on the web version of this game.':'Could not reach the den. Check your internet and try again.')}
   finally{MP.busy=false}}
-function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';furM.color.copy(C(FUR));earM.color.copy(C('#f7951a'));crowd();news('')}
+function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';if(S.lv===DEN)toTitle();furM.color.copy(C(FUR));earM.color.copy(C('#f7951a'));crowd();news('')}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
 $('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;
 $('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}};
 $('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
+$('levels').onclick=toTitle;
+for(const b of document.querySelectorAll('.returnDen'))b.onclick=enterHollow;
 $('fleave').onclick=leave;$('fback').onclick=show;$('says').innerHTML=SAY.map((s,i)=>`<button data-i="${i}">${s}</button>`).join('');$('says').onclick=e=>{const b=e.target.closest('button');if(b){emote(+b.dataset.i);b.blur()}};
 function openFriends(){wake();if(S.mode==='win')toTitle();for(const i of['title','paused','won'])$(i).hidden=true;$('friends').hidden=false;crowd();$('fback').focus()}
 for(const i of['fr1','fr2'])$(i).onclick=openFriends;
@@ -977,19 +1089,20 @@ function gather(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.u?1:0)-(keys.d?1
   st.onpointerdown=e=>{id=e.pointerId;st.setPointerCapture(id);mv(e)};st.onpointermove=e=>{if(e.pointerId===id)mv(e)};st.onpointerup=st.onpointercancel=()=>{id=null;joy.x=joy.y=0;nub.style.transform=''};
   $('tj').onpointerdown=e=>{e.preventDefault();joy.jump=true;pressJump()};$('tj').onpointerup=$('tj').onpointercancel=$('tj').onpointerleave=()=>joy.jump=false;$('tp').onpointerdown=e=>{e.preventDefault();pressPounce()};
   const on=()=>{document.body.classList.add('touching');$('touch').hidden=S.mode!=='play'};addEventListener('pointerdown',e=>{if(e.pointerType==='touch')on()});if(matchMedia('(hover:none) and (pointer:coarse)').matches)document.body.classList.add('touching')}
-function show(){const p=S.mode==='play';$('title').hidden=S.mode!=='title';$('hud').hidden=S.mode==='title';$('paused').hidden=S.mode!=='pause';$('won').hidden=$('shop').hidden=$('friends').hidden=true;$('says').hidden=!p||!MP.room;$('touch').hidden=!p||!touchy();if(p)document.activeElement?.blur()}
-function begin(n){wake();if(n)setLevel(n);fresh();S.mode='play';S.hp=maxHp();hud();show()}
+function show(){const p=S.mode==='play';$('title').hidden=S.mode!=='title';$('hud').hidden=S.mode==='title';$('paused').hidden=S.mode!=='pause';$('won').hidden=$('shop').hidden=$('friends').hidden=true;denControls();$('touch').hidden=!p||!touchy();if(p)document.activeElement?.blur()}
+function begin(n){drop();wake();if(n)setLevel(n);fresh();S.mode='play';S.hp=maxHp();hud();show()}
 function pause(){S.mode='pause';drop();show();$('resume').focus()}
 function resume(){wake();S.mode='play';P.buf=P.pb=0;show()}
 function mute(){muted=!muted;$('mute2').textContent=muted?'Turn sound on':'Turn sound off';if(master)master.gain.value=muted?0:.5;$('mute').textContent=muted?'Sound off':'Sound on'}
-function toTitle(){setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;S.mode='title';$('hint').style.opacity=0;hintNow='';show()}
+function toTitle(){drop();setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;S.mode='title';$('hint').style.opacity=0;hintNow='';show()}
 for(const i of['shop1','shop2','shop3'])$(i).onclick=openShop;$('shopx').onclick=show;$('mute2').onclick=mute;
 $('play').onclick=()=>begin(1);$('play2').onclick=()=>begin(2);$('play3').onclick=()=>begin(3);$('play4').onclick=()=>begin(4);$('next').onclick=()=>begin(S.lv+1);$('menu').onclick=$('menu2').onclick=toTitle;$('resume').onclick=resume;$('restart').onclick=$('again').onclick=()=>begin();$('pauseb').onclick=pause;$('mute').onclick=()=>{mute();$('mute').blur()};
 
 /* ---------- Loop: fixed steps, so jumps feel the same on every screen ---------- */
 const DT=1/60;
 function tick(){S.t+=DT;
-  if(S.mode==='play'){S.time+=DT;world(DT);player(DT);creatures(DT);if(cur===L1)gnash(DT);else if(cur===L2)hush(DT);else if(cur===L3){bluster(DT);frost(DT)}else{scorch(DT);cinder(DT)}gadgets(DT);pickups(DT);money(DT);hint();
+  if(S.mode==='play'&&S.lv===DEN)moveInDen(DT);
+  else if(S.mode==='play'){S.time+=DT;world(DT);player(DT);creatures(DT);if(cur===L1)gnash(DT);else if(cur===L2)hush(DT);else if(cur===L3){bluster(DT);frost(DT)}else{scorch(DT);cinder(DT)}gadgets(DT);pickups(DT);money(DT);hint();
     if(S.dead){S.dead-=DT;if(S.dead<=0){if(S.hp<=0){S.hp=maxHp();S.ff=Math.max(0,S.ff-10)}spawn();$('fade').style.opacity=0}}}
   else if(S.mode==='win'){S.winT+=DT;P.vx=P.vz=0;P.a=lerp(P.a,Math.atan2(cam.position.x-P.x,cam.position.z-P.z),.05);cur.lampG.forEach((g,i)=>g.visible=S.winT>i*.12);hemi.intensity=Math.min(1,cur.hemi+S.winT*.1);if(cur.bloom)cur.bloom.scale.setScalar(lerp(cur.bloom.scale.x,1.18,.03));pickups(DT);if(S.winT>3.2&&$('won').hidden){$('won').hidden=false;$('touch').hidden=true;$(S.lv<LV.length?'next':'again').focus()}}
   friends(DT);
