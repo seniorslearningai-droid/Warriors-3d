@@ -386,6 +386,59 @@ for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.29,.27,-.03);e
 const legs=[[-.21,.27],[.21,.27],[-.21,-.4],[.21,-.4]].map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,.48,z);bod.add(g);mesh(new THREE.CylinderGeometry(.14,.185,.34,18),M(FUR),0,-.19,0,1,1,1,g);mesh(sph,M(FUR),0,-.02,0,.15,.14,.15,g);mesh(sph,M(FUR),0,-.355,.015,.187,.12,.2,g);
   if(i===0){const k=mesh(sph,M(STREAK),-.03,-.24,.168,.09,.014,.02,g);k.rotation.z=.08;gold.push(k)}return g});
 let tailGlow;const tail=[];{let p=bod;for(let i=0;i<7;i++){const g=new THREE.Group();g.position.set(0,i?0:.72,i?-.17:-.66);p.add(g);mesh(sph,i<5?M(FUR):M('#ffd166',{glow:'#d98a20'}),0,0,-.07,i<5?.1:.14-.02*(i-5),i<5?.1:.14-.02*(i-5),.15,g);tail.push(g);p=g}tailGlow=glow(.95);tailGlow.material=glowM.clone();tailGlow.position.z=-.1;p.add(tailGlow)}
+// Slothpaw's clay markings follow the curved surfaces as he moves.
+const sloth={},plain=[],cream='#fff2d9';
+{
+  const brown='#70442f',dark='#34282a';
+  function patch(part,parent,paint){
+    plain.push(part);
+    const w=512,h=256,pixels=new Uint8Array(w*h*4);
+    const palette=Object.fromEntries([brown,cream,dark].map(c=>[c,parseInt(c.slice(1),16)]));
+    // Sample the sphere's UVs so the outline stays smooth even in close-ups.
+    for(let row=0;row<h;row++){
+      const theta=Math.PI*(1-(row+.5)/h),y=Math.cos(theta),r=Math.sin(theta);
+      for(let col=0;col<w;col++){
+        const phi=2*Math.PI*(col+.5)/w,c=palette[paint(-r*Math.cos(phi),y,r*Math.sin(phi))],k=4*(row*w+col);
+        pixels[k]=c>>16;pixels[k+1]=c>>8;pixels[k+2]=c;pixels[k+3]=255;
+      }
+    }
+    const map=new THREE.DataTexture(pixels,w,h,THREE.RGBAFormat);
+    map.encoding=THREE.sRGBEncoding;map.magFilter=THREE.LinearFilter;map.minFilter=THREE.LinearMipmapLinearFilter;
+    map.generateMipmaps=true;map.wrapS=THREE.RepeatWrapping;map.needsUpdate=true;
+    const coat=new THREE.MeshToonMaterial({map,gradientMap:rampT});coat.fxKind='clay';
+    const o=new THREE.Mesh(part.geometry,coat);
+    o.scale.copy(part.scale);o.position.copy(part.position);o.castShadow=o.receiveShadow=true;parent.add(o);
+  }
+  const h=sloth.head=new THREE.Group(),body=sloth.body=new THREE.Group();
+  head.add(h);bod.add(body);
+  patch(head.children[0],h,(x,y,z)=>{
+    const edge=.04*Math.sin(10*x+4*z);
+    if(y>.69+edge&&Math.abs(x+.21)<.55&&z>-.42&&z<.7+.13*x)return dark;
+    if(y>.47+edge-.19*x*x||x<-.3+.22*y+edge&&y>-.39+.24*z||z<-.36&&y>-.58)return brown;
+    return cream;
+  });
+  patch(bod.children[0],body,(x,y,z)=>y>.18+.24*Math.sin(5*z+2*x)||z<-.23+.13*x||x>.67&&z>.3?brown:cream);
+  patch(bod.children[1],body,(x,y,z)=>x>.48+.12*Math.cos(6*y)&&y<.55||x<-.66&&y>.12?brown:cream);
+  for(const side of [-1,1]){
+    const ear=mesh(earG,M(side<0?brown:cream),side*.3,.24,-.07,1.08,.94,.82,h);
+    ear.rotation.z=-side*.46;
+    const eye=new THREE.Group();eye.position.set(side*.29,.015,.38);eye.rotation.set(0,side*.61,side*.16);h.add(eye);
+    mesh(sph,M('#ffdc13',{glow:'#775000'}),0,0,0,.113,.165,.061,eye);lids.push(eye);
+  }
+  // Brown hind paws and cream front paws.
+  for(const i of [2,3]){
+    const sock=sloth['sock'+i]=new THREE.Group();
+    for(const part of legs[i].children){plain.push(part);const copy=part.clone();copy.material=M(brown);sock.add(copy)}
+    legs[i].add(sock);
+  }
+  const t=sloth.tail=new THREE.Group();bod.add(t);t.position.set(0,.68,-.55);
+  const path=new THREE.CatmullRomCurve3([[0,0,0],[-.12,.03,-.27],[-.32,-.12,-.4],[-.44,-.4,-.34],[-.47,-.46,-.17]].map(p=>new THREE.Vector3(...p)));
+  mesh(new THREE.TubeGeometry(path,18,.14,12,false),M(brown),0,0,0,1,1,1,t);
+  mesh(sph,M(brown),-.47,-.46,-.17,.14,.14,.14,t);
+  const light=sloth.glow=glow(1);light.material=glowM.clone();light.position.copy(path.getPoint(1));t.add(light);
+  for(const [key,part] of Object.entries(sloth)){part.name='sloth_'+key;part.visible=false}
+  plain.forEach((part,i)=>part.name='plain_'+i);
+}
 // Nightbreeze, modelled on a black clay cat: broad round ears, big plain yellow eyes and a tall, thick tail
 {gold.push(tail[0]);const lathe=p=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),24),f=M(FUR),h=night.head=new THREE.Group(),t=night.tail=new THREE.Group();head.add(h);t.position.set(0,.6,-.56);bod.add(t);
   const ear=lathe([[.3,-.06],[.295,.08],[.27,.24],[.225,.38],[.165,.49],[.09,.565],[0,.59]]);
@@ -1025,6 +1078,7 @@ function pose(dt){
   bod.rotation.x=lerp(bod.rotation.x,rx,1-Math.exp(-dt*14));bod.position.z=P.climb?-.1:0;bod.position.y=P.ground?Math.abs(Math.sin(P.ph))*.09*mv:0;
   legs.forEach((g,i)=>{const front=i<2;let r=Math.sin(P.ph+(i===1||i===2?.5:0)+(front?0:2.6))*.95*mv;if(P.climb)r=Math.sin(S.t*13+(i%3?0:3.14))*.7-.2;else if(P.dash>0)r=front?-1.35:1.35;else if(air)r=front?-.75:.75;if(sit)r=front?.5:-1;g.rotation.x=lerp(g.rotation.x,r,1-Math.exp(-dt*20))});
   tail.forEach((g,i)=>{g.rotation.x=(i?.2:.45)+(air?-.12:0)+Math.sin(S.t*2.4-i*.5)*.07;g.rotation.y=Math.sin(S.t*(2+mv*5)-i*.6)*.15});
+  sloth.tail.rotation.set(air?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);
   night.tail.rotation.set(-.1+(air?-.15:0),0,Math.sin(S.t*(2+mv*5))*.09);
   head.rotation.x=-bod.rotation.x*.7;head.rotation.z=S.mode==='title'?Math.sin(S.t*.9)*.1:0;const bk=S.t%3.7<.12?.1:1;lids.forEach(e=>e.scale.y=bk);
   tailLight.position.set(P.x-Math.sin(P.a)*.9,P.y+1.8,P.z-Math.cos(P.a)*.9);
@@ -1081,7 +1135,7 @@ const outfit={};
  g=add('crown',head);mesh(new THREE.TorusGeometry(.4,.035,8,28).rotateX(Math.PI/2),M('#56a56a'),0,.31,0,1,1,.9,g);['#ff8fae','#fff0d0','#b9a6ff','#ff8fae','#fff0d0','#b9a6ff','#ff8fae','#fff0d0'].forEach((c,i)=>{const a=i*.785,x=Math.cos(a)*.42,z=Math.sin(a)*.38;for(let k=0;k<5;k++)mesh(sph,M(c),x+Math.cos(k*1.257)*.055,.34+Math.sin(k*1.257)*.055,z,.042,.042,.042,g);mesh(sph,M('#ffd166'),x*1.08,.34,z*1.08,.035,.035,.035,g)});
  g=add('cape',bod);mesh(new THREE.TorusGeometry(.29,.05,8,24),M('#3f8f6b'),0,.82,.3,1,1,1,g).rotation.x=1.35;mesh(sph,M('#4fa56f'),0,.9,-.3,.44,.07,.66,g).rotation.x=-.22;mesh(sph,M('#8cc56b'),0,.965,-.3,.025,.03,.6,g).rotation.x=-.22;mesh(sph,M('#ffd166'),0,.7,.57,.07,.07,.05,g)}
 const TAIL={blue:['#8fdcff','#2f86c9'],rose:['#ff9fc0','#c93f74']},tipM=M('#ffd166',{glow:'#d98a20'});
-function dress(){for(const k in outfit)outfit[k].visible=wears(k);const t=TAIL[W.on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];tipM.color.copy(C(t[0]));tipM.emissive.copy(C(t[1]));tailGlow.material.color.set(t[0]);night.glow.material.color.set(t[0]);night.glow.visible=W.on.some(i=>TAIL[i]);tailLight.color.copy(C(t[0]))}
+function dress(){for(const k in outfit)outfit[k].visible=wears(k);const t=TAIL[W.on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];tipM.color.copy(C(t[0]));tipM.emissive.copy(C(t[1]));tailGlow.material.color.set(t[0]);for(const light of [night.glow,sloth.glow]){light.material.color.set(t[0]);light.visible=W.on.some(i=>TAIL[i])}tailLight.color.copy(C(t[0]))}
 function trade(id){const g=GOODS.find(g=>g.id===id);if(!g)return;const full=S.hp>=maxHp();
   if(!W.own.includes(id)){if(W.coins<g.cost)return;W.coins-=g.cost;W.own.push(id);sfx.feather()}else if(wears(id)){W.on=W.on.filter(i=>i!==id);after();return}else sfx.lit();
   W.on=W.on.filter(i=>GOODS.find(q=>q.id===i).slot!==g.slot);W.on.push(id);after();
@@ -1095,7 +1149,7 @@ $('goods').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)trad
 /* ---------- Play with friends (Firebase Realtime Database) ----------
    Only list numbers and positions are ever sent: no typed names, no chat. */
 const FB={apiKey:'AIzaSyC4xZGDZV9UGgiAHz2khQ1sEIzOr-RT7Lo',authDomain:'warriors-3d-game.firebaseapp.com',databaseURL:'https://warriors-3d-game-default-rtdb.firebaseio.com',projectId:'warriors-3d-game',appId:'1:1084415453344:web:7ec3e97bd7af114e7b81c5'};
-const NAMES=['Goldpelt','Jadewind','Silversplash','Nightbreeze','Lollipopkit'];
+const NAMES=['Goldpelt','Jadewind','Silversplash','Nightbreeze','Lollipopkit','Slothpaw'];
 const FURS=[['Orange',FUR],['Cream','#ffe3b8'],['Grey','#9aa0b5'],['Midnight','#4b4560'],['Brown','#a5673f'],['White','#fbf7f0'],['Blue','#7fb4ea'],['Pink','#f59abb']];
 const FRIENDS_READY=true;
 const SAY=['Hello!','Meow!','Follow me!','Well done!'],MAXP=12;
@@ -1185,18 +1239,23 @@ const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),
 try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
 bod.name='bod';head.name='head';legs.forEach((g,i)=>g.name='leg'+i);tail.forEach((g,i)=>g.name='tail'+i);for(const k in outfit)outfit[k].name='o_'+k;
 for(const k in night)night[k].name='night_'+k;gold.forEach((g,i)=>g.name=g.name||'gold'+i);
-const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),furOf=(n,c)=>n===NIGHT?'#2b2932':FURS[c][1];
+const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),furOf=(n,c)=>n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
 // Goldpelt-shaped cats and Nightbreeze share one model; this shows the right parts
-function shape(find,isNight){gold.forEach(g=>find(g.name).visible=!isNight);find('night_head').visible=find('night_tail').visible=isNight}
-function myLook(on){const n=on&&MP.n===NIGHT;shape(k=>cat.getObjectByName(k),n);furM.color.copy(C(on?furOf(MP.n,MP.c):FUR));earM.color.copy(C(on?furOf(MP.n,MP.c):'#f7951a'))}
+function shape(find,n){
+  gold.forEach(g=>find(g.name).visible=n!==NIGHT&&n!==SLOTH);
+  find('night_head').visible=find('night_tail').visible=n===NIGHT;
+  plain.forEach(g=>find(g.name).visible=n!==SLOTH);
+  for(const key in sloth)if(key!=='glow')find('sloth_'+key).visible=n===SLOTH
+}
+function myLook(on){const n=on?MP.n:0;shape(k=>cat.getObjectByName(k),n);furM.color.copy(C(on?furOf(MP.n,MP.c):FUR));earM.color.copy(C(on?furOf(MP.n,MP.c):'#f7951a'))}
 function sign(text,bg){const c=document.createElement('canvas');c.width=640;c.height=160;const g=c.getContext('2d');g.scale(2,2);g.font='700 40px Figtree,system-ui,sans-serif';const w=Math.min(310,g.measureText(text).width+44);g.fillStyle=bg;g.beginPath();g.moveTo(160-w/2+30,8);g.arcTo(160+w/2,8,160+w/2,72,30);g.arcTo(160+w/2,72,160-w/2,72,30);g.arcTo(160-w/2,72,160-w/2,8,30);g.arcTo(160-w/2,8,160+w/2,8,30);g.fill();g.fillStyle=bg==='#ffd166'?'#2a1d3a':'#fff6e6';g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,42,300);
   const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(2.4,.6,1);return s}
 function makePeer(v){const g=cat.clone(true);
   if(mine.bub)g.remove(g.children[cat.children.indexOf(mine.bub)]);
   const fur=new THREE.MeshToonMaterial({color:C(furOf(v.n,v.c)),gradientMap:rampT}),tip=tipM.clone(),q=(fur.fxKind='clay',0)||{g,part:{},v,x:v.x,y:v.y,z:v.z,a:v.a,ph:0,k:v.k,bub:null,bt:0,own:[fur,tip]};
-  g.traverse(o=>{if(o.name)q.part[o.name]=o;if(o.isSprite){o.material=glowM.clone();if(o.name!=='night_glow')q.glow=o;q.own.push(o.material)}else if(o.isMesh){if(o.material===furM||o.material===earM)o.material=fur;else if(o.material===tipM)o.material=tip}});q.tip=tip;
-  q.tag=sign(NAMES[v.n],'#1d2747');q.tag.position.y=v.n===NIGHT?2.75:2.15;shape(k=>q.part[k],v.n===NIGHT);g.add(q.tag);g.visible=false;scene.add(g);wearPeer(q);return q}
-function wearPeer(q){const on=GOODS.filter((_,i)=>q.v.o>>i&1).map(i=>i.id);for(const k in outfit)q.part['o_'+k].visible=on.includes(k);const t=TAIL[on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];q.tip.color.copy(C(t[0]));q.tip.emissive.copy(C(t[1]));q.glow.material.color.set(t[0]);q.part.night_glow.material.color.set(t[0]);q.part.night_glow.visible=on.some(i=>TAIL[i])}
+  g.traverse(o=>{if(o.name)q.part[o.name]=o;if(o.isSprite){o.material=glowM.clone();if(o.name!=='night_glow'&&o.name!=='sloth_glow')q.glow=o;q.own.push(o.material)}else if(o.isMesh){if(o.material===furM||o.material===earM)o.material=fur;else if(o.material===tipM)o.material=tip}});q.tip=tip;
+  q.tag=sign(NAMES[v.n],'#1d2747');q.tag.position.y=v.n===NIGHT?2.75:2.15;shape(k=>q.part[k],v.n);g.add(q.tag);g.visible=false;scene.add(g);wearPeer(q);return q}
+function wearPeer(q){const on=GOODS.filter((_,i)=>q.v.o>>i&1).map(i=>i.id);for(const k in outfit)q.part['o_'+k].visible=on.includes(k);const t=TAIL[on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];q.tip.color.copy(C(t[0]));q.tip.emissive.copy(C(t[1]));q.glow.material.color.set(t[0]);for(const light of [q.part.night_glow,q.part.sloth_glow]){light.material.color.set(t[0]);light.visible=on.some(i=>TAIL[i])}}
 const drain=s=>{s.material.map.dispose();s.material.dispose()};
 function dropPeer(id){const q=MP.peers.get(id);if(!q)return;scene.remove(q.g);q.own.forEach(m=>m.dispose());drain(q.tag);if(q.bub)drain(q.bub);MP.peers.delete(id);crowd()}
 // Everything received is checked before use; anything odd is ignored.
@@ -1226,7 +1285,7 @@ function friends(dt){const now=performance.now();
     const k=1-Math.exp(-dt*11),ox=q.x,oz=q.z;q.x=lerp(q.x,v.x,k);q.y=lerp(q.y,v.y,k);q.z=lerp(q.z,v.z,k);let da=v.a-q.a;da=Math.atan2(Math.sin(da),Math.cos(da));q.a+=da*k;q.g.position.set(q.x,q.y,q.z);q.g.rotation.y=q.a;
     const mv=clamp(Math.hypot(q.x-ox,q.z-oz)/dt/8,0,1);q.ph+=dt*(4+mv*15);const b=q.part.bod;b.scale.set(1,1,1);b.rotation.x=lerp(b.rotation.x,v.s===2?-1.35:v.s===3?.12:0,k);b.position.y=v.s?0:Math.abs(Math.sin(q.ph))*.09*mv;
     for(let i=0;i<4;i++){const f=i<2;q.part['leg'+i].rotation.x=v.s===1?(f?-.75:.75):v.s===3?(f?-1.35:1.35):v.s===2?Math.sin(S.t*13+(i%3?0:3.14))*.7:Math.sin(q.ph+(i===1||i===2?.5:0)+(f?0:2.6))*.95*mv}
-    for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0);q.part.night_tail.rotation.set(-.1,0,Math.sin(S.t*3)*.09)}}
+    for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0);q.part.sloth_tail.rotation.set(v.s?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);q.part.night_tail.rotation.set(-.1,0,Math.sin(S.t*3)*.09)}}
 function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+n+(n===1?' cat':' cats'):'';$('frp').hidden=!MP.room;denControls();$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
 const news=t=>$('fsay').textContent=t;
 function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:S.lv,x:r(P.x),y:r(P.y),z:r(P.z),a:r(Math.atan2(Math.sin(P.a),Math.cos(P.a))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
@@ -1244,7 +1303,7 @@ async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding
   finally{MP.busy=false}}
 function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
-$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=MP.n===NIGHT?'none':'';furRow();// Nightbreeze is always black
+$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=(MP.n===NIGHT||MP.n===SLOTH)?'none':'';furRow();
 $('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;furRow();try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}};
 $('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
 $('levels').onclick=toTitle;
