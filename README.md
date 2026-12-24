@@ -1,6 +1,6 @@
 # Goldpelt of the Wildwood
 
-An original 3D platform game for the web browser. Goldpelt, an orange clay cat with a light in his tail, carries fireflies home through four levels.
+An original 3D platform game for the web browser. Goldpelt, an orange clay cat with a light in his tail, carries fireflies home through five levels.
 
 ## Play
 
@@ -20,8 +20,9 @@ A gamepad or touch screen can be used too.
 
 ## In the game
 
-- Level one, Fernlight Crossing; level two, Hushwater Hollow; level three, Frostpine Summit; level four, Cinderfall Crater
+- Level one, Fernlight Crossing; level two, Hushwater Hollow; level three, Frostpine Summit; level four, Cinderfall Crater; level five, Starfall Heights
 - Fireflies, hidden feathers and a boss in each level
+- Fancy graphics (glowing light, moving water and lava, swaying grass) with an on/off button on the main and pause menus
 - Paw coins to spend on outfits, tail glows and powers
 - Play with friends: share a six-character den code, up to 12 cats, with no typed names or chat
 
