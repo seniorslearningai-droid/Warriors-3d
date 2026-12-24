@@ -902,7 +902,7 @@ $('goods').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)trad
 const FB={apiKey:'AIzaSyC4xZGDZV9UGgiAHz2khQ1sEIzOr-RT7Lo',authDomain:'warriors-3d-game.firebaseapp.com',databaseURL:'https://warriors-3d-game-default-rtdb.firebaseio.com',projectId:'warriors-3d-game',appId:'1:1084415453344:web:7ec3e97bd7af114e7b81c5'};
 const NAMES=['Goldpelt','Biscuit','Pickle','Waffles','Noodle','Marmalade','Pebbles','Button','Mochi','Truffle','Dumpling','Sprocket','Peanut','Muffin','Zigzag','Bubbles','Pumpkin','Tofu','Doodle','Jellybean','Pretzel','Cocoa','Kiwi','Banjo','Socks'];
 const FURS=[['Orange',FUR],['Cream','#ffe3b8'],['Grey','#9aa0b5'],['Midnight','#4b4560'],['Brown','#a5673f'],['White','#fbf7f0'],['Blue','#7fb4ea'],['Pink','#f59abb']];
-const FRIENDS_READY=false;// turn on once the Firebase database and guest sign-in exist
+const FRIENDS_READY=true;
 const SAY=['Hello!','Meow!','Follow me!','Well done!'],MAXP=12;
 const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),busy:false};
 try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
@@ -943,7 +943,7 @@ const load=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src
 const soon=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),ms))]);
 async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding the den…');
   try{const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';if(!window.firebase?.database){await load(u+'app-compat.js');await Promise.all([load(u+'auth-compat.js'),load(u+'database-compat.js')])}
-    if(!firebase.apps.length)firebase.initializeApp(FB);const who=await soon(firebase.auth().signInAnonymously(),12000);MP.me=who.user.uid;
+    if(!firebase.apps.length)firebase.initializeApp(FB);await firebase.auth().setPersistence('session');const who=await soon(firebase.auth().signInAnonymously(),12000);MP.me=who.user.uid;
     const den=firebase.database().ref('rooms/'+code),snap=await soon(den.once('value'),12000);if(snap.numChildren()>=MAXP&&!snap.hasChild(MP.me)){news('That den is full. Twelve cats is the most.');return}
     MP.den=den;MP.ref=den.child(MP.me);MP.room=code;MP.last='';const seen=s=>gotPeer(s.key,s.val());den.on('child_added',seen);den.on('child_changed',seen);den.on('child_removed',s=>dropPeer(s.key));
     MP.con=firebase.database().ref('.info/connected');MP.con.on('value',s=>{if(s.val()&&MP.ref){MP.ref.onDisconnect().remove();MP.last=''}});furM.color.copy(C(FURS[MP.c][1]));earM.color.copy(C(FURS[MP.c][1]));crowd();news('')}

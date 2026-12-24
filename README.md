@@ -23,5 +23,6 @@ A gamepad or touch screen can be used too.
 - Level one, Fernlight Crossing; level two, Hushwater Hollow; level three, Frostpine Summit; level four, Cinderfall Crater
 - Fireflies, hidden feathers and a boss in each level
 - Paw coins to spend on outfits, tail glows and powers
+- Play with friends: share a six-character den code, up to 12 cats, with no typed names or chat
 
 Coins and best times are saved in your own browser.
