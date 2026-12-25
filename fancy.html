@@ -591,6 +591,7 @@ function setLevel(n){
   if(n===DEN&&!hollow)hollow=buildHollow();
   if(hollow)hollow.root.visible=n===DEN;
   clearSpeech(mine,cat);
+  for(const fog of stinkClouds)fog.visible=false;
   for(const q of MP.peers.values())clearSpeech(q,q.g);
   use(n===DEN?hollow:LV[n-1]);S.lv=n;LV.forEach(L=>L===cur?scene.add(L.root):scene.remove(L.root));const k=sky.children,u=k[0].material.uniforms;['a','b','c'].forEach((q,i)=>u[q].value.set(cur.sky[i]));k[1].material.color.copy(C(cur.disc));cur.hills.forEach((h,i)=>k[2+i].material.color.copy(C(h)));
   scene.fog.color.set(cur.fog);hemi.color.copy(C(cur.hemiC[0]));hemi.groundColor.copy(C(cur.hemiC[1]));sun.color.copy(C(cur.sunC));sun.intensity=cur.sunI;tailLight.intensity=cur.tail;$('boss').firstChild.nodeValue=cur.boss;const hearts=cur.hearts||3,bar=$('boss').lastElementChild;bar.innerHTML='<i></i>'.repeat(hearts);bar.style.gridTemplateColumns=`repeat(${hearts},1fr)`}
@@ -1658,6 +1659,7 @@ function enterHollow(){
   $('hint').style.opacity=0;hintNow='';show();send();
 }
 function moveInDen(dt){
+  driftStink(dt);
   player(dt);
   const d=Math.hypot(P.x,P.z);
   if(d>6.5){P.x*=6.5/d;P.z*=6.5/d}
@@ -1704,17 +1706,76 @@ function gotPeer(id,raw){if(id===MP.me)return;const v=raw&&readPeer(raw);if(!v){
   if(arriving&&S.lv===DEN&&MP.me>id&&Math.hypot(v.x-P.x,v.z-P.z)<.6){
     [P.x,P.z]=denSpot();send()
   }
-  if(v.k!==q.k){q.k=v.k;if(v.l!==S.lv||S.mode!=='play')return;speak(q,q.g,v.l===DEN?invites[(v.k>=FIFTH_INVITE?4:0)+v.e]:SAY[v.e]);tone(660,.16,'sine',.12,880)}}
+  if(v.k===q.k)return;
+  q.k=v.k;
+  if(v.l!==S.lv)return;
+  if(v.k>=FART_EVENT){
+    if(v.l===DEN&&v.n===SLOTH&&performance.now()>=(q.nextFart||0)){
+      q.nextFart=performance.now()+1800;
+      stinkBlast(v,true)
+    }
+    return
+  }
+  if(S.mode!=='play')return;
+  const message=v.l===DEN?invites[(v.k>=FIFTH_INVITE?4:0)+v.e]:SAY[v.e];
+  if(message){speak(q,q.g,message);tone(660,.16,'sine',.12,880)}
+}
 function clearSpeech(q,g){if(q.bub){g.remove(q.bub);drain(q.bub);q.bub=null}q.bt=0}
 function speak(q,g,text){clearSpeech(q,g);q.bub=sign(text,'#ffd166');if(S.lv===DEN){q.bub.scale.set(4.6,.86,1);q.bub.position.y=3.04}else q.bub.position.y=(q.v?q.v.n:MP.n)===NIGHT?3.45:2.8;const n=q.v?q.v.n:MP.n;q.bub.position.y=overhead(q.bub.position.y,n);q.bub.scale.divideScalar(sizeOfCat(n));g.add(q.bub);q.bt=2.6}
 const mine={bub:null,bt:0};
-// Firebase accepts only four e values. Reserve the upper half of the event counter for invitations five to eight.
-const FIFTH_INVITE=500000;
+// Keep the existing Firebase fields. Each new action changes k once, even when repeated.
+const FIFTH_INVITE=500000,FART_EVENT=750000,EVENT_RANGE=250000;
+const stinkClouds=[];
+let nextFart=0;
+function stinkBlast(source,push){
+  const {x,y,z,a}=source;
+  let fog=stinkClouds.find(g=>!g.visible);
+  if(!fog){
+    fog=new THREE.Group();fog.name='stinkCloud';hollow.root.add(fog);stinkClouds.push(fog);
+    for(let i=0;i<10;i++){
+      const m=new THREE.MeshBasicMaterial({color:C(['#a3ce43','#cde864','#83bc52'][i%3]),transparent:true,depthWrite:false});
+      const ball=mesh(sph,m,0,0,0,1,1,1,fog);ball.castShadow=ball.receiveShadow=false
+    }
+  }
+  fog.position.set(x-.72*Math.sin(a),y+.56,z-.72*Math.cos(a));
+  fog.rotation.y=a;fog.age=0;fog.visible=true;
+  for(let i=0;i<7;i++)tone(118-i*9,.13,'sawtooth',.085,48-i*3,i*.052);
+  if(!push)return;
+  const dx=P.x-x,dz=P.z-z,d=Math.hypot(dx,dz);
+  const angle=d>.01?Math.atan2(dx,dz):a+Math.PI;
+  // Each recipient moves its own cat through normal den physics, including the wall limit.
+  Object.assign(P,{vx:10*Math.sin(angle),vz:10*Math.cos(angle),vy:6.8,ground:null,
+    lock:.35,dash:0,cut:false,climb:false,coy:0,pb:0,buf:0});
+  P.sq=.22
+}
+function driftStink(dt){
+  for(const fog of stinkClouds){
+    if(!fog.visible)continue;
+    fog.age+=dt;
+    if(fog.age>=1.45){fog.visible=false;continue}
+    fog.children.forEach((ball,i)=>{
+      const t=clamp((fog.age-i*.027)/1.2,0,1),angle=i*2.4;
+      const r=Math.sqrt(t)*(calm?.7:1.45);
+      ball.position.set(Math.cos(angle)*r,t*(.85+i%3*.26),Math.sin(angle)*r-.7*t);
+      ball.scale.setScalar((.42+i%3*.13)*Math.sqrt(t)*(2-t));
+      ball.material.opacity=.68*(1-t)
+    })
+  }
+}
+function fart(){
+  if(!MP.room||MP.n!==SLOTH||S.lv!==DEN||S.mode!=='play'||performance.now()<nextFart)return;
+  nextFart=performance.now()+2000;
+  MP.e=0;MP.k=FART_EVENT+(MP.k+1)%EVENT_RANGE;
+  wake();stinkBlast(P,false);send()
+}
+addEventListener('keydown',e=>{
+  if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))fart()
+});
 function emote(i){
   const text=(S.lv===DEN?invites:SAY)[i];
   if(!text||!MP.room||S.mode!=='play'||mine.bt>1.8)return;
   MP.e=i%4;
-  MP.k=(MP.k+1)%FIFTH_INVITE+(i>=4?FIFTH_INVITE:0);
+  MP.k=(MP.k+1)%EVENT_RANGE+(i>=4?FIFTH_INVITE:0);
   speak(mine,cat,text);send();tone(660,.16,'sine',.12,880)
 }
 function friends(dt){const now=performance.now();
