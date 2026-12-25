@@ -1549,11 +1549,13 @@ async function outdated(){
     const t=(await r.text()).replace(/\r/g,'');return t.includes('</html>')&&!t.includes(MINE)
   }catch{return false}
 }
+// Each tab remembers its own den and cat, so a reload brings the player back.
+function stay(room=MP.room){try{sessionStorage.setItem('goldpelt-den',[room||'',MP.n,MP.c])}catch{}}
 // Reloads the page and returns to the same den. At most once in two minutes unless the player asks, so it can never loop.
 function update(code,asked){
   try{
     if(!asked&&Date.now()-(+sessionStorage.getItem('goldpelt-updated')||0)<120000)return false;
-    sessionStorage.setItem('goldpelt-updated',Date.now());sessionStorage.setItem('goldpelt-join',[code||'',MP.n,MP.c])
+    sessionStorage.setItem('goldpelt-updated',Date.now());stay(code)
   }catch{return false}
   location.reload();return true
 }
@@ -1585,13 +1587,13 @@ async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;MP.n=+$('fnam
       }
       crowd()
     });
-    myLook(true);crowd();news('');enterHollow()}
+    stay();myLook(true);crowd();news('');enterHollow()}
   catch(e){console.warn('friends:',e.code||e.message);news(e.message==='load'?'Playing with friends only works on the web version of this game.':'Could not reach the den. Check your internet and try again.')}
   finally{MP.busy=false}}
-function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
+function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';stay();if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
 $('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE,KIT,SILVER].includes(MP.n)?'none':'';furRow();
-$('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;furRow();try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}};
+$('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;furRow();try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}stay()};
 $('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
 $('levels').onclick=toTitle;
 for(const b of document.querySelectorAll('.returnDen'))b.onclick=enterHollow;
@@ -1701,11 +1703,15 @@ function frame(n){requestAnimationFrame(frame);fancy?tune(n-last):ease(n-last);a
 function boot(d){d=d||{};dress();$('shop1').hidden=$('gfx1').hidden=false;$('fr1').hidden=$('fr2').hidden=!FRIENDS_READY;setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;boarG.position.set(0,13,-177);
   if(d.cp>=0||d.time>0){begin(clamp(d.lv|0,1,LV.length));S.time=d.time;S.ff=d.ff|0;(d.f||[]).forEach(i=>{if(flies[i]&&!flies[i].spare){flies[i].got=true;flies[i].s.visible=false}});(d.q||[]).forEach(i=>{if(feathers[i]){feathers[i].got=true;feathers[i].g.visible=false}});if(d.cp>=0)light(Math.min(d.cp,cps.length-1));S.beaten=!!d.b;if(S.beaten){for(const b of[boar,owl,bear,newt,moth,herm])Object.assign(b,{s:'sleep',t:1,hp:0})}spawn();pause()}
   $('play').disabled=false;$('play').innerHTML='Level one<small>Fernlight Crossing</small>';$('play2').hidden=$('play3').hidden=$('play4').hidden=$('play5').hidden=$('play6').hidden=false;requestAnimationFrame(n=>{last=n;frame(n)});
-  let den='';try{den=sessionStorage.getItem('goldpelt-join')||'';sessionStorage.removeItem('goldpelt-join')}catch{}
+  let den='';try{den=sessionStorage.getItem('goldpelt-den')||''}catch{}
   const [room,n,c]=den.split(',');
   // Another tab may have picked a different cat meanwhile; keep this player's own.
   if(den){$('fname').value=n;$('ffur').value=c;$('fname').onchange()}
-  if(room){$('friends').hidden=false;enter(room)}else checkVersion()}
+  if(room){
+    stay(room);$('friends').hidden=false;
+    // This player's old spot can take a moment to clear, so try once more before giving up.
+    enter(room).then(()=>{if(!MP.room)setTimeout(()=>{if(S.mode==='title'&&!$('friends').hidden)enter(room)},4000)})
+  }else checkVersion()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S.mode==='play'||S.mode==='pause'?{lv:S.lv,cp:S.cp,time:S.time,ff:S.ff,b:S.beaten,f:flies.flatMap((f,i)=>f.got?[i]:[]),q:feathers.flatMap((f,i)=>f.got?[i]:[])}:{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
