@@ -21,6 +21,7 @@ button{font:700 17px Figtree,system-ui,sans-serif;min-height:48px;padding:10px 2
 button:hover{background:#ffe09a}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .picks{display:flex;flex-wrap:wrap;gap:12px}.picks button{text-align:left;line-height:1.25}.picks small{display:block;font-weight:500;font-size:14px}#play2{background:#b9a6ff}#play2:hover{background:#d0c3ff}#play3{background:#9fdcff}#play3:hover{background:#c3eaff}#play4{background:#ff8f86}#play4:hover{background:#ffaca5}#play5{background:#f7b3e6}#play5:hover{background:#fccff0}#play6{background:#ffd98f}#play6:hover{background:#ffe6b5}
+#fresh{position:fixed;z-index:9;left:50%;top:76px;transform:translateX(-50%);max-width:calc(100% - 32px);box-shadow:0 6px 24px #0006}
 button.quiet{background:#ffffff26;color:var(--ink)}
 button.quiet:hover{background:#ffffff40}
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:18px;padding:24px max(6vw,20px);background:linear-gradient(90deg,#1d2747e6,#1d274799 38%,#1d274700 66%)}
@@ -98,6 +99,7 @@ body.inDen #hud>div:not(#frp){display:none}
 <div id="touch" hidden><div id="stick"><i></i></div><button id="tp">Pounce</button><button id="tj">Jump</button></div>
 <div id="says" hidden></div>
 <div id="fade"></div>
+<button id="fresh" hidden>New version ready. Tap to update so every cat looks right.</button>
 <section id="title">
   <h1>Goldpelt of the Wildwood</h1>
   <p>The Lantern Tree has gone dark. Goldpelt, the only cat with a light in his tail, sets out to carry the fireflies home.</p>
@@ -1537,7 +1539,32 @@ function send(){
 setInterval(send,125);
 const load=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=()=>n(new Error('load'));document.head.append(e)});
 const soon=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),ms))]);
-async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding the den…');
+// An older copy of the page draws newer cats with Goldpelt's look, so every player needs the current version.
+const MINE=document.currentScript?.textContent.replace(/\r/g,'')||'',LIVE=/\.github\.io$|^localhost$/.test(location.hostname);
+async function outdated(){
+  if(!LIVE||!MINE)return false;
+  try{
+    const r=await fetch(location.pathname,{cache:'no-cache',signal:AbortSignal.timeout(6000)});if(!r.ok)return false;
+    const t=(await r.text()).replace(/\r/g,'');return t.includes('</html>')&&!t.includes(MINE)
+  }catch{return false}
+}
+// Reloads the page and returns to the same den. At most once in two minutes unless the player asks, so it can never loop.
+function update(code,asked){
+  try{
+    if(!asked&&Date.now()-(+sessionStorage.getItem('goldpelt-updated')||0)<120000)return false;
+    sessionStorage.setItem('goldpelt-updated',Date.now());sessionStorage.setItem('goldpelt-join',[code||'',MP.n,MP.c])
+  }catch{return false}
+  location.reload();return true
+}
+async function checkVersion(){
+  if(document.hidden||MP.busy||!$('fresh').hidden||!await outdated()||MP.busy)return;
+  const idle=S.mode==='title'&&!MP.room&&$('friends').hidden&&$('shop').hidden;
+  if(!idle||!update(''))$('fresh').hidden=false
+}
+$('fresh').onclick=()=>update(MP.room,true);
+setInterval(checkVersion,60000);document.addEventListener('visibilitychange',checkVersion);
+async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;MP.n=+$('fname').value;MP.c=+$('ffur').value;news('Finding the den…');
+  if(await outdated()&&update(code))return;
   try{const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';if(!window.firebase?.database){await load(u+'app-compat.js');await Promise.all([load(u+'auth-compat.js'),load(u+'database-compat.js')])}
     // A duplicated tab inherits session storage. Keep this game's anonymous ID in memory only.
     if(!MP.app)MP.app=firebase.initializeApp(FB,'wildwood-den');
@@ -1672,7 +1699,12 @@ function frame(n){requestAnimationFrame(frame);fancy?tune(n-last):ease(n-last);a
 
 function boot(d){d=d||{};dress();$('shop1').hidden=$('gfx1').hidden=false;$('fr1').hidden=$('fr2').hidden=!FRIENDS_READY;setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;boarG.position.set(0,13,-177);
   if(d.cp>=0||d.time>0){begin(clamp(d.lv|0,1,LV.length));S.time=d.time;S.ff=d.ff|0;(d.f||[]).forEach(i=>{if(flies[i]&&!flies[i].spare){flies[i].got=true;flies[i].s.visible=false}});(d.q||[]).forEach(i=>{if(feathers[i]){feathers[i].got=true;feathers[i].g.visible=false}});if(d.cp>=0)light(Math.min(d.cp,cps.length-1));S.beaten=!!d.b;if(S.beaten){for(const b of[boar,owl,bear,newt,moth,herm])Object.assign(b,{s:'sleep',t:1,hp:0})}spawn();pause()}
-  $('play').disabled=false;$('play').innerHTML='Level one<small>Fernlight Crossing</small>';$('play2').hidden=$('play3').hidden=$('play4').hidden=$('play5').hidden=$('play6').hidden=false;requestAnimationFrame(n=>{last=n;frame(n)})}
+  $('play').disabled=false;$('play').innerHTML='Level one<small>Fernlight Crossing</small>';$('play2').hidden=$('play3').hidden=$('play4').hidden=$('play5').hidden=$('play6').hidden=false;requestAnimationFrame(n=>{last=n;frame(n)});
+  let den='';try{den=sessionStorage.getItem('goldpelt-join')||'';sessionStorage.removeItem('goldpelt-join')}catch{}
+  const [room,n,c]=den.split(',');
+  // Another tab may have picked a different cat meanwhile; keep this player's own.
+  if(den){$('fname').value=n;$('ffur').value=c;$('fname').onchange()}
+  if(room){$('friends').hidden=false;enter(room)}else checkVersion()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S.mode==='play'||S.mode==='pause'?{lv:S.lv,cp:S.cp,time:S.time,ff:S.ff,b:S.beaten,f:flies.flatMap((f,i)=>f.got?[i]:[]),q:feathers.flatMap((f,i)=>f.got?[i]:[])}:{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
