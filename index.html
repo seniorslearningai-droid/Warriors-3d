@@ -1464,9 +1464,10 @@ const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),
 try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
 bod.name='bod';head.name='head';legs.forEach((g,i)=>g.name='leg'+i);tail.forEach((g,i)=>g.name='tail'+i);for(const k in outfit)outfit[k].name='o_'+k;
 for(const k in night)night[k].name='night_'+k;for(const k in silver)silver[k].name='silver_'+k;gold.forEach((g,i)=>g.name=g.name||'gold'+i);
-const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),SILVER=NAMES.indexOf('Silversplash'),furOf=(n,c)=>n===SILVER?'#58585b':n===FOX?'#f26922':n===JADE?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
+const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),SILVER=NAMES.indexOf('Silversplash'),KIT=NAMES.indexOf('Lollipopkit'),sizeOfCat=n=>n===KIT?.66:1,overhead=(y,n)=>n===KIT?(y-.6)/.66:y,furOf=(n,c)=>n===SILVER?'#58585b':n===FOX?'#f26922':n===JADE||n===KIT?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
 // Restore the base parts too, since a friend can be cloned from any active coat.
 function shape(find,n){
+  if(n===KIT)n=JADE;// Lollipopkit wears Jadewind's coat at kitten size
   gold.forEach(g=>find(g.name).visible=n!==NIGHT&&n!==SLOTH&&n!==FOX&&!(n===JADE&&g.material===M(STREAK))&&(n!==SILVER||g===tail[0]));
   find('night_head').visible=find('night_tail').visible=n===NIGHT;
   plain.forEach(g=>find(g.name).visible=n!==SLOTH&&(g.parent!==head&&g.parent!==bod||n!==FOX&&n!==JADE));
@@ -1475,14 +1476,14 @@ function shape(find,n){
     for(const key in parts)if(key!=='glow')find(id+'_'+key).visible=n===index
   }
 }
-function myLook(on){const n=on?MP.n:0;shape(k=>cat.getObjectByName(k),n);furM.color.copy(C(on?furOf(MP.n,MP.c):FUR));earM.color.copy(C(on?furOf(MP.n,MP.c):'#f7951a'))}
+function myLook(on){const n=on?MP.n:0;shape(k=>cat.getObjectByName(k),n);cat.scale.setScalar(sizeOfCat(n));furM.color.copy(C(on?furOf(MP.n,MP.c):FUR));earM.color.copy(C(on?furOf(MP.n,MP.c):'#f7951a'))}
 function sign(text,bg){const c=document.createElement('canvas');c.width=640;c.height=160;const g=c.getContext('2d');g.scale(2,2);g.font='700 40px Figtree,system-ui,sans-serif';const w=Math.min(310,g.measureText(text).width+44);g.fillStyle=bg;g.beginPath();g.moveTo(160-w/2+30,8);g.arcTo(160+w/2,8,160+w/2,72,30);g.arcTo(160+w/2,72,160-w/2,72,30);g.arcTo(160-w/2,72,160-w/2,8,30);g.arcTo(160-w/2,8,160+w/2,8,30);g.fill();g.fillStyle=bg==='#ffd166'?'#2a1d3a':'#fff6e6';g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,42,300);
   const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(2.4,.6,1);return s}
 function makePeer(v){const g=cat.clone(true);
   if(mine.bub)g.remove(g.children[cat.children.indexOf(mine.bub)]);
   const fur=new THREE.MeshToonMaterial({color:C(furOf(v.n,v.c)),gradientMap:rampT}),tip=tipM.clone(),q=(fur.fxKind='clay',0)||{g,part:{},v,x:v.x,y:v.y,z:v.z,a:v.a,ph:0,k:v.k,bub:null,bt:0,own:[fur,tip]};
   g.traverse(o=>{if(o.name)q.part[o.name]=o;if(o.isSprite){o.material=glowM.clone();if(!o.name.endsWith('_glow'))q.glow=o;q.own.push(o.material)}else if(o.isMesh){if(o.material===furM||o.material===earM)o.material=fur;else if(o.material===tipM)o.material=tip}});q.tip=tip;
-  q.tag=sign(NAMES[v.n],'#1d2747');q.tag.position.y=v.n===NIGHT?2.75:2.15;shape(k=>q.part[k],v.n);g.add(q.tag);g.visible=false;scene.add(g);wearPeer(q);return q}
+  q.tag=sign(NAMES[v.n],'#1d2747');q.tag.position.y=overhead(v.n===NIGHT?2.75:2.15,v.n);g.scale.setScalar(sizeOfCat(v.n));q.tag.scale.divideScalar(sizeOfCat(v.n));shape(k=>q.part[k],v.n);g.add(q.tag);g.visible=false;scene.add(g);wearPeer(q);return q}
 function wearPeer(q){const on=GOODS.filter((_,i)=>q.v.o>>i&1).map(i=>i.id);for(const k in outfit)q.part['o_'+k].visible=on.includes(k);const t=TAIL[on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];q.tip.color.copy(C(t[0]));q.tip.emissive.copy(C(t[1]));q.glow.material.color.set(t[0]);for(const light of [q.part.night_glow,q.part.sloth_glow,q.part.fox_glow]){light.material.color.set(t[0]);light.visible=on.some(i=>TAIL[i])}}
 const drain=s=>{s.material.map.dispose();s.material.dispose()};
 function dropPeer(id){const q=MP.peers.get(id);if(!q)return;scene.remove(q.g);q.own.forEach(m=>m.dispose());drain(q.tag);if(q.bub)drain(q.bub);MP.peers.delete(id);crowd()}
@@ -1502,7 +1503,7 @@ function gotPeer(id,raw){if(id===MP.me)return;const v=raw&&readPeer(raw);if(!v){
   }
   if(v.k!==q.k){q.k=v.k;if(v.l!==S.lv||S.mode!=='play')return;speak(q,q.g,v.l===DEN?invites[(v.k>=FIFTH_INVITE?4:0)+v.e]:SAY[v.e]);tone(660,.16,'sine',.12,880)}}
 function clearSpeech(q,g){if(q.bub){g.remove(q.bub);drain(q.bub);q.bub=null}q.bt=0}
-function speak(q,g,text){clearSpeech(q,g);q.bub=sign(text,'#ffd166');if(S.lv===DEN){q.bub.scale.set(4.6,.86,1);q.bub.position.y=3.04}else q.bub.position.y=(q.v?q.v.n:MP.n)===NIGHT?3.45:2.8;g.add(q.bub);q.bt=2.6}
+function speak(q,g,text){clearSpeech(q,g);q.bub=sign(text,'#ffd166');if(S.lv===DEN){q.bub.scale.set(4.6,.86,1);q.bub.position.y=3.04}else q.bub.position.y=(q.v?q.v.n:MP.n)===NIGHT?3.45:2.8;const n=q.v?q.v.n:MP.n;q.bub.position.y=overhead(q.bub.position.y,n);q.bub.scale.divideScalar(sizeOfCat(n));g.add(q.bub);q.bt=2.6}
 const mine={bub:null,bt:0};
 // Firebase accepts only four e values. Reserve the upper half of the event counter for invitations five to eight.
 const FIFTH_INVITE=500000;
@@ -1589,7 +1590,7 @@ async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;MP.n=+$('fnam
   finally{MP.busy=false}}
 function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
-$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE,SILVER].includes(MP.n)?'none':'';furRow();
+$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE,KIT,SILVER].includes(MP.n)?'none':'';furRow();
 $('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;furRow();try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}};
 $('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
 $('levels').onclick=toTitle;
