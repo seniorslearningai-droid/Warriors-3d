@@ -382,7 +382,7 @@ plant();
 
 /* ---------- Goldpelt, modelled on a handmade clay cat ---------- */
 const FUR='#ffa01f',INK='#2a1712',STREAK='#ffd9a0';
-const gold=[],night={};// parts only Goldpelt has, and parts only Nightbreeze has
+const gold=[],night={},silver={};// parts only Goldpelt has, only Nightbreeze has, and only Silversplash has
 const cat=new THREE.Group(),bod=new THREE.Group();cat.add(bod);scene.add(cat);
 mesh(sph,M(FUR),0,.6,-.12,.34,.33,.56,bod);mesh(sph,M(FUR),0,.62,.24,.33,.34,.3,bod);
 const head=new THREE.Group();head.position.set(0,1.14,.42);bod.add(head);
@@ -512,6 +512,17 @@ const sloth={},fox={},jade={},foxFeet=[],plain=[],cream='#fff2d9';
   foxFeet.forEach((part,i)=>part.name='foxBaseFoot'+i);
   plain.forEach((part,i)=>part.name='plain_'+i);
 }
+// Silversplash, modelled on a grey clay cat: ears filled with white, three white drops on the forehead, a dark nose and pale grey legs
+{const f=M(FUR),w=M('#dedbd3'),k=M('#1d1c1f'),h=silver.head=new THREE.Group();head.add(h);
+  const ear=new THREE.LatheGeometry([[.3,-.08],[.275,.08],[.23,.24],[.17,.4],[.105,.52],[.05,.58],[0,.595]].map(q=>new THREE.Vector2(...q)),24);
+  // sits on the rounded face, turned to follow it
+  const on=(m,x,y,a,b,d,tilt=0,out=1)=>{const z=.46*Math.sqrt(Math.max(.05,1-(x/.52)**2-(y/.48)**2)),g=new THREE.Group();g.position.set(x*out,y*out,z*out);g.lookAt(x/.27,y/.23,z/.2116);const o=mesh(sph,m,0,0,0,a,b,d,g);o.rotation.z=tilt;h.add(g);return g};
+  for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.28,.27,-.03);e.rotation.set(-.05,s*.1,-s*.32);h.add(e);mesh(ear,f,0,0,0,1,1,.62,e);
+    mesh(sph,w,s*.01,.2,.125,.165,.23,.065,e).rotation.x=-.2;mesh(sph,w,-s*.02,.36,.075,.1,.14,.05,e).rotation.x=-.3;mesh(sph,w,s*.09,.1,.13,.08,.1,.05,e);
+    on(w,s*.235,.27,.06,.115,.03,s*.32);on(w,s*.257,.2,.042,.095,.026,s*.32);lids.push(on(k,s*.3,-.02,.072,.12,.03,s*.05))}
+  on(w,.015,.33,.075,.1,.03);on(w,.018,.27,.066,.11,.031);on(k,0,-.14,.105,.066,.045);
+  legs.forEach((l,i)=>{const g=silver['leg'+i]=new THREE.Group(),p=M('#8e8e88');l.add(g);mesh(new THREE.CylinderGeometry(.153,.192,.3,18),p,0,-.21,0,1,1,1,g);mesh(sph,p,0,-.355,.015,.194,.126,.207,g);mesh(new THREE.TorusGeometry(.15,.02,8,20).rotateX(Math.PI/2),M('#3a3a3c'),0,-.06,0,1,1,1,g)});
+  for(const n in silver)silver[n].visible=false}
 // Nightbreeze, modelled on a black clay cat: broad round ears, big plain yellow eyes and a tall, thick tail
 {gold.push(tail[0]);const lathe=p=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),24),f=M(FUR),h=night.head=new THREE.Group(),t=night.tail=new THREE.Group();head.add(h);t.position.set(0,.6,-.56);bod.add(t);
   const ear=lathe([[.3,-.06],[.295,.08],[.27,.24],[.225,.38],[.165,.49],[.09,.565],[0,.59]]);
@@ -1312,15 +1323,15 @@ function moveInDen(dt){
 const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),busy:false};
 try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
 bod.name='bod';head.name='head';legs.forEach((g,i)=>g.name='leg'+i);tail.forEach((g,i)=>g.name='tail'+i);for(const k in outfit)outfit[k].name='o_'+k;
-for(const k in night)night[k].name='night_'+k;gold.forEach((g,i)=>g.name=g.name||'gold'+i);
-const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),furOf=(n,c)=>n===FOX?'#f26922':n===JADE?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
+for(const k in night)night[k].name='night_'+k;for(const k in silver)silver[k].name='silver_'+k;gold.forEach((g,i)=>g.name=g.name||'gold'+i);
+const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),SILVER=NAMES.indexOf('Silversplash'),furOf=(n,c)=>n===SILVER?'#58585b':n===FOX?'#f26922':n===JADE?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
 // Restore the base parts too, since a friend can be cloned from any active coat.
 function shape(find,n){
-  gold.forEach(g=>find(g.name).visible=n!==NIGHT&&n!==SLOTH&&n!==FOX&&!(n===JADE&&g.material===M(STREAK)));
+  gold.forEach(g=>find(g.name).visible=n!==NIGHT&&n!==SLOTH&&n!==FOX&&!(n===JADE&&g.material===M(STREAK))&&(n!==SILVER||g===tail[0]));
   find('night_head').visible=find('night_tail').visible=n===NIGHT;
   plain.forEach(g=>find(g.name).visible=n!==SLOTH&&(g.parent!==head&&g.parent!==bod||n!==FOX&&n!==JADE));
   foxFeet.forEach((g,i)=>find(g.name).visible=n!==FOX&&(i<2||n!==SLOTH));
-  for(const [id,parts,index] of [['sloth',sloth,SLOTH],['fox',fox,FOX],['jade',jade,JADE]]){
+  for(const [id,parts,index] of [['sloth',sloth,SLOTH],['fox',fox,FOX],['jade',jade,JADE],['silver',silver,SILVER]]){
     for(const key in parts)if(key!=='glow')find(id+'_'+key).visible=n===index
   }
 }
@@ -1380,7 +1391,7 @@ async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding
   finally{MP.busy=false}}
 function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
-$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE].includes(MP.n)?'none':'';furRow();
+$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE,SILVER].includes(MP.n)?'none':'';furRow();
 $('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;furRow();try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}};
 $('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
 $('levels').onclick=toTitle;

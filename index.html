@@ -232,13 +232,16 @@ function tuftGeo(n,lean){const v=[],nn=[];for(let i=0;i<n;i++){const a=i/n*6.28,
   v.push(-s*w,0,c*w, s*w,0,-c*w, c*lean,1-.25*(i%2),s*lean);for(let k=0;k<3;k++)nn.push(0,1,0)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3));return g}
 const kinds={blob:[new THREE.IcosahedronGeometry(1,2),1],rock:[new THREE.IcosahedronGeometry(1,1),1],trunk:[new THREE.CylinderGeometry(.6,1,1,10),1],tuft:[tuftGeo(7,.45),0],fern:[tuftGeo(11,1.1),0],dot:[new THREE.SphereGeometry(1,8,6),0],spike:[new THREE.ConeGeometry(1,1,6),1],lume:[new THREE.SphereGeometry(1,8,6),2],gem:[new THREE.OctahedronGeometry(1),3]};
-const bag={};
-// Scenery is grouped by kind and by 30-unit stretch, so stretches off screen are skipped.
-const put=(k,x,y,z,sx,sy,sz,c,ry=0,rx=0,rz=0)=>(bag[k+' '+Math.floor(-z/30)]||(bag[k+' '+Math.floor(-z/30)]=[])).push([x,y,z,sx,sy,sz,c,ry,rx,rz]);
-function plant(){const o=new THREE.Object3D();for(const key in bag){const[k,n]=key.split(' '),L=bag[key],sh=kinds[k][1],g=kinds[k][0].clone();g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,5,-n*30-15),50);
+const bag={},leafy=[];
+// Scenery is grouped by kind, side and 30-unit stretch, so groups off screen are skipped (three.js leaves that off for instanced meshes, so plant() turns it on).
+const put=(k,x,y,z,sx,sy,sz,c,ry=0,rx=0,rz=0)=>{const key=k+' '+Math.floor(-z/30)+(x<0?'l':'r');(bag[key]||(bag[key]=[])).push([x,y,z,sx,sy,sz,c,ry,rx,rz])};
+function plant(){const o=new THREE.Object3D();for(const key in bag){const[k,n]=key.split(' '),L=bag[key],sh=kinds[k][1],g=kinds[k][0].clone(),lim=new THREE.Box3();for(const a of L){const q=Math.max(a[3],a[4],a[5])*1.3;for(const e of[-q,q])lim.expandByPoint(o.position.set(a[0]+e,a[1]+e,a[2]+e))}g.boundingSphere=lim.getBoundingSphere(new THREE.Sphere());
   const m=new THREE.InstancedMesh(g,sh===2?new THREE.MeshBasicMaterial():new THREE.MeshToonMaterial({gradientMap:rampT,...(sh===3?{emissive:C('#34305e')}:{}),side:k==='tuft'||k==='fern'?THREE.DoubleSide:THREE.FrontSide}),L.length);
   L.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.scale.set(a[3],a[4],a[5]);o.rotation.set(a[8],a[7],a[9]);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,C(a[6]))});
-  if(sh!==2)m.material.fxKind=k==='tuft'||k==='fern'?'grass':k==='blob'?'leaf':'';m.castShadow=sh===1||sh===3;m.receiveShadow=true;root.add(m);delete bag[key]}}
+  if(sh!==2)m.material.fxKind=k==='tuft'||k==='fern'?'grass':k==='blob'?'leaf':'';m.castShadow=sh===1||sh===3;m.receiveShadow=true;m.frustumCulled=true;m.reach=k==='tuft'||k==='fern'||k==='dot'?78:0;root.add(m);delete bag[key];
+  if(k==='blob'){const far=new THREE.IcosahedronGeometry(1,1);far.boundingSphere=g.boundingSphere;leafy.push([m,g,far])}}}
+// Treetops deep in the mist get a simpler shape
+function thin(){for(const[m,near,far]of leafy)m.geometry=near.boundingSphere.center.distanceTo(cam.position)-near.boundingSphere.radius>48?far:near}
 const pick=a=>a[Math.floor(rnd(a.length))];
 const LEAF=['#3f8f6b','#56a56a','#2f7a6a','#79b35e','#d98a55','#c9695c'];
 function tree(x,y,z,s=1,cols=LEAF){const h=rnd(5,8)*s;put('trunk',x,y+h/2,z,.55*s,h,.55*s,'#6b4a52',rnd(6));
@@ -378,7 +381,7 @@ plant();
 
 /* ---------- Goldpelt, modelled on a handmade clay cat ---------- */
 const FUR='#ffa01f',INK='#2a1712',STREAK='#ffd9a0';
-const gold=[],night={};// parts only Goldpelt has, and parts only Nightbreeze has
+const gold=[],night={},silver={};// parts only Goldpelt has, only Nightbreeze has, and only Silversplash has
 const cat=new THREE.Group(),bod=new THREE.Group();cat.add(bod);scene.add(cat);
 mesh(sph,M(FUR),0,.6,-.12,.34,.33,.56,bod);mesh(sph,M(FUR),0,.62,.24,.33,.34,.3,bod);
 const head=new THREE.Group();head.position.set(0,1.14,.42);bod.add(head);
@@ -508,6 +511,17 @@ const sloth={},fox={},jade={},foxFeet=[],plain=[],cream='#fff2d9';
   foxFeet.forEach((part,i)=>part.name='foxBaseFoot'+i);
   plain.forEach((part,i)=>part.name='plain_'+i);
 }
+// Silversplash, modelled on a grey clay cat: ears filled with white, three white drops on the forehead, a dark nose and pale grey legs
+{const f=M(FUR),w=M('#dedbd3'),k=M('#1d1c1f'),h=silver.head=new THREE.Group();head.add(h);
+  const ear=new THREE.LatheGeometry([[.3,-.08],[.275,.08],[.23,.24],[.17,.4],[.105,.52],[.05,.58],[0,.595]].map(q=>new THREE.Vector2(...q)),24);
+  // sits on the rounded face, turned to follow it
+  const on=(m,x,y,a,b,d,tilt=0,out=1)=>{const z=.46*Math.sqrt(Math.max(.05,1-(x/.52)**2-(y/.48)**2)),g=new THREE.Group();g.position.set(x*out,y*out,z*out);g.lookAt(x/.27,y/.23,z/.2116);const o=mesh(sph,m,0,0,0,a,b,d,g);o.rotation.z=tilt;h.add(g);return g};
+  for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.28,.27,-.03);e.rotation.set(-.05,s*.1,-s*.32);h.add(e);mesh(ear,f,0,0,0,1,1,.62,e);
+    mesh(sph,w,s*.01,.2,.125,.165,.23,.065,e).rotation.x=-.2;mesh(sph,w,-s*.02,.36,.075,.1,.14,.05,e).rotation.x=-.3;mesh(sph,w,s*.09,.1,.13,.08,.1,.05,e);
+    on(w,s*.235,.27,.06,.115,.03,s*.32);on(w,s*.257,.2,.042,.095,.026,s*.32);lids.push(on(k,s*.3,-.02,.072,.12,.03,s*.05))}
+  on(w,.015,.33,.075,.1,.03);on(w,.018,.27,.066,.11,.031);on(k,0,-.14,.105,.066,.045);
+  legs.forEach((l,i)=>{const g=silver['leg'+i]=new THREE.Group(),p=M('#8e8e88');l.add(g);mesh(new THREE.CylinderGeometry(.153,.192,.3,18),p,0,-.21,0,1,1,1,g);mesh(sph,p,0,-.355,.015,.194,.126,.207,g);mesh(new THREE.TorusGeometry(.15,.02,8,20).rotateX(Math.PI/2),M('#3a3a3c'),0,-.06,0,1,1,1,g)});
+  for(const n in silver)silver[n].visible=false}
 // Nightbreeze, modelled on a black clay cat: broad round ears, big plain yellow eyes and a tall, thick tail
 {gold.push(tail[0]);const lathe=p=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),24),f=M(FUR),h=night.head=new THREE.Group(),t=night.tail=new THREE.Group();head.add(h);t.position.set(0,.6,-.56);bod.add(t);
   const ear=lathe([[.3,-.06],[.295,.08],[.27,.24],[.225,.38],[.165,.49],[.09,.565],[0,.59]]);
@@ -1308,15 +1322,15 @@ function moveInDen(dt){
 const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),busy:false};
 try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
 bod.name='bod';head.name='head';legs.forEach((g,i)=>g.name='leg'+i);tail.forEach((g,i)=>g.name='tail'+i);for(const k in outfit)outfit[k].name='o_'+k;
-for(const k in night)night[k].name='night_'+k;gold.forEach((g,i)=>g.name=g.name||'gold'+i);
-const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),furOf=(n,c)=>n===FOX?'#f26922':n===JADE?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
+for(const k in night)night[k].name='night_'+k;for(const k in silver)silver[k].name='silver_'+k;gold.forEach((g,i)=>g.name=g.name||'gold'+i);
+const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),SILVER=NAMES.indexOf('Silversplash'),furOf=(n,c)=>n===SILVER?'#58585b':n===FOX?'#f26922':n===JADE?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
 // Restore the base parts too, since a friend can be cloned from any active coat.
 function shape(find,n){
-  gold.forEach(g=>find(g.name).visible=n!==NIGHT&&n!==SLOTH&&n!==FOX&&!(n===JADE&&g.material===M(STREAK)));
+  gold.forEach(g=>find(g.name).visible=n!==NIGHT&&n!==SLOTH&&n!==FOX&&!(n===JADE&&g.material===M(STREAK))&&(n!==SILVER||g===tail[0]));
   find('night_head').visible=find('night_tail').visible=n===NIGHT;
   plain.forEach(g=>find(g.name).visible=n!==SLOTH&&(g.parent!==head&&g.parent!==bod||n!==FOX&&n!==JADE));
   foxFeet.forEach((g,i)=>find(g.name).visible=n!==FOX&&(i<2||n!==SLOTH));
-  for(const [id,parts,index] of [['sloth',sloth,SLOTH],['fox',fox,FOX],['jade',jade,JADE]]){
+  for(const [id,parts,index] of [['sloth',sloth,SLOTH],['fox',fox,FOX],['jade',jade,JADE],['silver',silver,SILVER]]){
     for(const key in parts)if(key!=='glow')find(id+'_'+key).visible=n===index
   }
 }
@@ -1376,7 +1390,7 @@ async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding
   finally{MP.busy=false}}
 function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
-$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE].includes(MP.n)?'none':'';furRow();
+$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE,SILVER].includes(MP.n)?'none':'';furRow();
 $('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;furRow();try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}};
 $('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
 $('levels').onclick=toTitle;
@@ -1443,8 +1457,23 @@ const brightP=pass({t:{value:null},k:{value:.8},p:{value:new THREE.Vector2()}},'
 const blurP=pass({t:{value:null},p:{value:new THREE.Vector2()}},'uniform sampler2D t;uniform vec2 p;void main(){gl_FragColor=texture2D(t,u)*.227+(texture2D(t,u+p*1.385)+texture2D(t,u-p*1.385))*.316+(texture2D(t,u+p*3.231)+texture2D(t,u-p*3.231))*.0703;}');
 const finalP=pass({t:{value:null},a:{value:null},b:{value:null},g:{value:.6}},'uniform sampler2D t,a,b;uniform float g;void main(){vec3 c=texture2D(t,u).rgb,l=(texture2D(a,u).rgb*.55+texture2D(b,u).rgb*.75)*g;c=1.-(1.-c)*(1.-min(l,1.));float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);vec2 v=u-.5;c*=1.-dot(v,v)*.42;gl_FragColor=vec4(c,1.);}');
 const blit=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(quadScene,quadCam)};
-function draw(){if(!fancy){R.render(scene,cam);return}
-  R.getDrawingBufferSize(bufSize);const w=bufSize.x,h=bufSize.y;if(full.width!==w||full.height!==h){full.setSize(w,h);small.forEach((r,i)=>r.setSize(Math.max(1,w>>(i<2?2:3)),Math.max(1,h>>(i<2?2:3))))}
+// With fancy graphics on, the game picks the finest step this computer can draw smoothly. Words and buttons always stay sharp.
+// Each step: picture size, shadow detail, and how many pictures share one shadow drawing
+const STEPS=[[1.25,2048,1],[1.1,2048,2],[.95,1024,2],[.8,1024,3],[.68,1024,3],[.6,512,4]];
+let lod=1,roof=0,span=[],calm2=0,skip=60,fine=1,turn=0;
+function setStep(n){lod=clamp(n,0,STEPS.length-1);const p=STEPS[lod][0],m=Math.min(STEPS[lod][1],shadowSize);fine=Math.min(1,p/R.getPixelRatio());span=[];skip=8;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;if(sun.shadow.mapSize.x!==m){sun.shadow.mapSize.set(m,m);sun.shadow.map?.dispose();sun.shadow.map=null}}
+function tune(ms){if(ms>250||S.mode==='pause'){skip=20;span=[];return}if(skip>0){skip--;return}span.push(ms);if(span.length<40)return;
+  span.sort((a,b)=>a-b);const m=span.slice(6,34).reduce((a,b)=>a+b)/28;span=[];
+  if(m>18.6){if(calm2<0)roof=Math.min(lod+1,STEPS.length-1);calm2=0;if(lod<STEPS.length-1)setStep(lod+(m>28?2:1))}
+  else if(++calm2>=12&&lod>roof){setStep(lod-1);calm2=-3}}
+// Small things that the mist already hides are left out of the picture (only while drawing; the game itself never notices)
+const tmpBox=new THREE.Box3(),hid=[];
+function sizeOf(o){let keep=o.isInstancedMesh||o.isPoints||o.isLight;o.traverse(c=>{if(c.isSprite||c.isLight||c.isPoints||c.isInstancedMesh||c.material&&c.material.fog===false)keep=true});if(keep)return 1e9;tmpBox.setFromObject(o);if(tmpBox.isEmpty())return 1e9;let q=0;for(const a of['x','y','z'])q+=Math.max(Math.abs(tmpBox.min[a]-o.position[a]),Math.abs(tmpBox.max[a]-o.position[a]))**2;return Math.sqrt(q)*1.3+.5}
+function hideFar(){for(const o of cur.root.children){if(!o.visible)continue;if(o.reach){const b=o.geometry.boundingSphere;if(b.center.distanceTo(cam.position)-b.radius>o.reach){o.visible=false;hid.push(o)}continue}
+  if(o.big===undefined)o.big=sizeOf(o);if(o.big<4){const d=o.position.distanceTo(cam.position);if(d-o.big>104){o.visible=false;hid.push(o)}}}}
+function draw(){thin();hideFar();paint();for(const o of hid)o.visible=true;hid.length=0}
+function paint(){if(!fancy){R.render(scene,cam);return}
+  R.getDrawingBufferSize(bufSize);const w=Math.max(2,Math.round(bufSize.x*fine)),h=Math.max(2,Math.round(bufSize.y*fine));if(full.width!==w||full.height!==h){full.setSize(w,h);small.forEach((r,i)=>r.setSize(Math.max(1,w>>(i<2?2:3)),Math.max(1,h>>(i<2?2:3))))}
   FX.fxT.value=S.t;R.setRenderTarget(full);R.render(scene,cam);const sh=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
   const G=GLOW[cur===hollow?0:LV.indexOf(cur)],[s0,s1,s2,s3]=small;brightP.uniforms.t.value=full.texture;brightP.uniforms.k.value=G[0];brightP.uniforms.p.value.set(1/w,1/h);blit(brightP,s0);
   const blur=(from,to,x,y)=>{blurP.uniforms.t.value=from.texture;blurP.uniforms.p.value.set(x/from.width,y/from.height);blit(blurP,to)};blur(s0,s1,1,0);blur(s1,s0,0,1);blur(s0,s2,1,0);blur(s2,s3,0,1.4);blur(s3,s2,1.8,0);blur(s2,s3,0,1.8);
@@ -1454,10 +1483,20 @@ function draw(){if(!fancy){R.render(scene,cam);return}
 function showLook(){$('gfx1').lastChild.textContent=fancy?'On':'Off';$('gfx2').textContent='Fancy graphics: '+(fancy?'on':'off');for(const i of['gfx1','gfx2'])$(i).setAttribute('aria-pressed',fancy)}
 function setLook(on){fancy=on;showLook();try{localStorage.setItem('goldpelt-fancy',on?'on':'off')}catch{}
   const redo=o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)};scene.traverse(redo);LV.forEach(L=>L.root.traverse(redo));
-  if(quality){quality=slow=0;R.setPixelRatio(Math.min(devicePixelRatio,maxRatio));R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=true;sun.castShadow=true;sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.map?.dispose();sun.shadow.map=null;size()}}
+  if(quality||!R.shadowMap.autoUpdate){quality=slow=0;R.setPixelRatio(Math.min(devicePixelRatio,maxRatio));R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=true;sun.castShadow=true;sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.map?.dispose();sun.shadow.map=null;size()}
+  if(on){roof=calm2=0;setStep(1);skip=60}}
+if(fancy)setStep(1);skip=60;
 $('gfx1').onclick=$('gfx2').onclick=()=>setLook(!fancy);showLook();
 
-function frame(n){requestAnimationFrame(frame);ease(n-last);acc=Math.min(acc+(n-last)/1000,.1);last=n;gather();while(acc>=DT){tick();acc-=DT}music();if(S.mode==='play')$('clock').textContent=mmss(S.time);if(quality)R.shadowMap.needsUpdate=odd=!odd;draw()}
+// The game moves in steps of 1/60 s. Each picture shows a point between the last two steps, so movement is even at any speed.
+let movers=[];
+function remember(){movers=scene.children.concat(cur.root.children).filter(o=>!o.isInstancedMesh&&!o.isPoints&&o!==cur.root);movers.push(cam);for(const o of movers){(o.was||(o.was=new THREE.Vector3())).copy(o.position);(o.now||(o.now=new THREE.Vector3()))}
+  camWas.copy(cam.quaternion);catWas=cat.rotation.y}
+const camWas=cam.quaternion.clone(),camNow=cam.quaternion.clone();let catWas=0,catNow=0;
+function between(k){for(const o of movers){o.now.copy(o.position);if(o.was.distanceToSquared(o.position)<4)o.position.lerpVectors(o.was,o.now,k)}
+  camNow.copy(cam.quaternion);catNow=cat.rotation.y;if(cam.was&&cam.was.distanceToSquared(cam.now)<4){cam.quaternion.copy(camWas).slerp(camNow,k);const d=catNow-catWas;cat.rotation.y=catNow-Math.atan2(Math.sin(d),Math.cos(d))*(1-k)}}
+function settle(){for(const o of movers)o.position.copy(o.now);cam.quaternion.copy(camNow);cat.rotation.y=catNow}
+function frame(n){requestAnimationFrame(frame);fancy?tune(n-last):ease(n-last);acc=Math.min(acc+(n-last)/1000,.1);last=n;gather();while(acc>=DT){remember();tick();acc-=DT}music();if(S.mode==='play')$('clock').textContent=mmss(S.time);if(fancy)R.shadowMap.needsUpdate=!(turn++%STEPS[lod][2]);else if(quality)R.shadowMap.needsUpdate=odd=!odd;between(acc/DT);draw();settle()}
 
 function boot(d){d=d||{};dress();$('shop1').hidden=$('gfx1').hidden=false;$('fr1').hidden=$('fr2').hidden=!FRIENDS_READY;setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;boarG.position.set(0,13,-177);
   if(d.cp>=0||d.time>0){begin(clamp(d.lv|0,1,LV.length));S.time=d.time;S.ff=d.ff|0;(d.f||[]).forEach(i=>{if(flies[i]&&!flies[i].spare){flies[i].got=true;flies[i].s.visible=false}});(d.q||[]).forEach(i=>{if(feathers[i]){feathers[i].got=true;feathers[i].g.visible=false}});if(d.cp>=0)light(Math.min(d.cp,cps.length-1));S.beaten=!!d.b;if(S.beaten){for(const b of[boar,owl,bear,newt,moth])Object.assign(b,{s:'sleep',t:1,hp:0})}spawn();pause()}
@@ -1465,7 +1504,7 @@ function boot(d){d=d||{};dress();$('shop1').hidden=$('gfx1').hidden=false;$('fr1
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S.mode==='play'||S.mode==='pause'?{lv:S.lv,cp:S.cp,time:S.time,ff:S.ff,b:S.beaten,f:flies.flatMap((f,i)=>f.got?[i]:[]),q:feathers.flatMap((f,i)=>f.got?[i]:[])}:{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.wick={myLook,cat,setLook,draw,get fancy(){return fancy},get quality(){return quality},S,P,I,boar,owl,bear,newt,moth,lamps,dusts,zaps,comet,lane,fires,jets,bars,surge,shots,waves,balls,walls:wall,logs,get foes(){return foes},get flies(){return flies},get feathers(){return feathers},get solids(){return solids},get geysers(){return geysers},get chimes(){return chimes},get shards(){return shards},raft:L2.raft,W,MP,gotPeer,emote,crowd,myState,trade,openShop,get coins(){return coins},tick,begin,pressJump,pressPounce,R,scene,cam};// handy for playtesting from the console
+window.wick={get fine(){return lod},setStep,hold(){skip=1e9},remember,between,settle,myLook,cat,setLook,draw,get fancy(){return fancy},get quality(){return quality},S,P,I,boar,owl,bear,newt,moth,lamps,dusts,zaps,comet,lane,fires,jets,bars,surge,shots,waves,balls,walls:wall,logs,get foes(){return foes},get flies(){return flies},get feathers(){return feathers},get solids(){return solids},get geysers(){return geysers},get chimes(){return chimes},get shards(){return shards},raft:L2.raft,W,MP,gotPeer,emote,crowd,myState,trade,openShop,get coins(){return coins},tick,begin,pressJump,pressPounce,R,scene,cam};// handy for playtesting from the console
 }
 if(!window.THREE)startupError('The 3D library did not download. Check your connection and try again.');
 else try{main()}catch(e){console.error(e);startupError('The game stopped while starting. '+e.message)}
