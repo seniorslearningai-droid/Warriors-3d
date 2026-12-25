@@ -71,7 +71,7 @@ dt{font-weight:700;color:var(--glow)}dd{margin:0}
 .touching #look{bottom:auto;top:46%}@media(max-width:900px){#look{bottom:92px}}
 body.inDen #hud>div:not(#frp){display:none}
 .inDen #fr:before{content:'Den  ';color:#ffd166}
-.inDen #says{inset:auto auto 20px 50%;transform:translateX(-50%);grid-template-columns:repeat(5,max-content);background:#211932cb;border-radius:24px;padding:9px}
+.inDen #says{inset:auto auto 20px 50%;transform:translateX(-50%);grid-template-columns:repeat(6,max-content);background:#211932cb;border-radius:24px;padding:9px}
 .inDen #says:before{content:'Say to friends';grid-column:1/-1;text-align:center;font-weight:700}
 .inDen #says button{color:#281b37;background:#ffd166}
 .inDen #says button:nth-child(2){background:#b9a6ff}
@@ -80,7 +80,7 @@ body.inDen #hud>div:not(#frp){display:none}
 .inDen #says button:nth-child(5){background:#83dfba}
 .inDen #says button:hover{filter:brightness(1.12)}
 .inDen #hud #levels{background:#83dfba;color:#241d38}
-@media(max-width:820px),(hover:none){.inDen #says button:nth-child(5){grid-column:1/-1}.inDen #says{grid-template-columns:repeat(2,max-content);bottom:10px}.inDen #says button{padding:4px 9px;font-size:13px}}
+@media(max-width:960px),(hover:none){.inDen #says{grid-template-columns:repeat(2,max-content);bottom:10px}.inDen #says button{padding:4px 9px;font-size:13px}}
 @media(max-width:680px) and (hover:none){.inDen #says{bottom:auto;top:62px}}
 @media(max-height:510px){.inDen #says:before{display:none}.inDen #says{bottom:6px;top:auto;gap:3px;padding:4px}.inDen #says button{font-size:12px;min-height:34px;padding:4px 7px}}
 @media(max-width:380px){.inDen #fr{font-size:12px}.inDen #fr:before{content:''}.inDen #hud{gap:3px}}
@@ -1372,7 +1372,11 @@ const FRIENDS_READY=true;
 const SAY=['Hello!','Meow!','Follow me!','Well done!'],MAXP=12;
 
 // A separate multiplayer space. Keep it out of the campaign.
-const DEN=LV.length+1, invites=[1,2,3,4,5,6].map(n=>"Let's go to level "+n);
+// Keep the current den's network location fixed when more campaign levels are added.
+const DEN_SLOT=7,DEN=LV.length+1;
+const roomLocation=n=>n===DEN?DEN_SLOT:n>=DEN_SLOT?n+1:n;
+const localLocation=n=>n===DEN_SLOT?DEN:n>DEN_SLOT?n-1:n;
+const invites=[1,2,3,4,5,6].map(n=>"Let's go to level "+n);
 let hollow;
 function buildHollow(){
   const room=newLevel({...Object.fromEntries(['sky','disc','hills','fog','hemiC','sunC','tail'].map(k=>[k,L1[k]])),sunI:.86,hemi:.95,boss:''},false);
@@ -1437,12 +1441,15 @@ function denControls(){
   for(const b of document.querySelectorAll('.returnDen'))b.hidden=!MP.room||inside;
   $('says').innerHTML=(inside?invites:SAY).map((s,i)=>`<button data-i="${i}">${s}</button>`).join('');
 }
+function denSpot(){
+  const spots=[[0,0],[-2.6,0],[2.6,0],[0,-3],[-2.6,-3],[2.6,-3],[0,3],[-2.6,3],[2.6,3],[-5,2],[5,2],[0,-5]];
+  return spots.find(([x,z])=>![...MP.peers.values()].some(({v})=>v.l===DEN&&Math.hypot(x-v.x,z-v.z)<1.8))||spots[0];
+}
 function enterHollow(){
   if(!MP.room)return;
   drop();setLevel(DEN);Object.assign(S,{mode:'play',time:0,cp:-1,beaten:false,shake:0});
   spawn();hemi.intensity=cur.hemi;
-  const spots=[[0,0],[-2.6,0],[2.6,0],[0,-3],[-2.6,-3],[2.6,-3],[0,3],[-2.6,3],[2.6,3],[-5,2],[5,2],[0,-5]];
-  const [x,z]=spots.find(([x,z])=>![...MP.peers.values()].some(({v})=>v.l===DEN&&Math.hypot(x-v.x,z-v.z)<1.8))||spots[0];
+  const [x,z]=denSpot();
   Object.assign(P,{x,z,a:0,inv:0,wall:null,dashed:false});
   $('hint').style.opacity=0;hintNow='';show();send();
 }
@@ -1480,12 +1487,18 @@ const drain=s=>{s.material.map.dispose();s.material.dispose()};
 function dropPeer(id){const q=MP.peers.get(id);if(!q)return;scene.remove(q.g);q.own.forEach(m=>m.dispose());drain(q.tag);if(q.bub)drain(q.bub);MP.peers.delete(id);crowd()}
 // Everything received is checked before use; anything odd is ignored.
 function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,FURS.length-1],['l',0,DEN],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
+  v.l=localLocation(v.l);
   for(const k of['x','y','z','a']){if(!Number.isFinite(r[k])||Math.abs(r[k])>500)return null;v[k]=r[k]}return v}
 function gotPeer(id,raw){if(id===MP.me)return;const v=raw&&readPeer(raw);if(!v){dropPeer(id);return}let q=MP.peers.get(id);
   if(q&&(q.v.n!==v.n||q.v.c!==v.c)){dropPeer(id);q=null}
+  const arriving=v.l===DEN&&q?.v.l!==DEN;
   if(!q){if(MP.peers.size>=MAXP-1)return;q=makePeer(v);MP.peers.set(id,q);crowd()}
   if(v.l!==q.v.l)clearSpeech(q,q.g);
   if(v.l!==q.v.l||Math.hypot(v.x-q.x,v.y-q.y,v.z-q.z)>12)Object.assign(q,{x:v.x,y:v.y,z:v.z});const o=q.v.o;q.v=v;q.seen=performance.now();if(o!==v.o)wearPeer(q);
+  // If simultaneous arrivals picked the same spot, only one of the two moves aside.
+  if(arriving&&S.lv===DEN&&MP.me>id&&Math.hypot(v.x-P.x,v.z-P.z)<.6){
+    [P.x,P.z]=denSpot();send()
+  }
   if(v.k!==q.k){q.k=v.k;if(v.l!==S.lv||S.mode!=='play')return;speak(q,q.g,v.l===DEN?invites[(v.k>=FIFTH_INVITE?4:0)+v.e]:SAY[v.e]);tone(660,.16,'sine',.12,880)}}
 function clearSpeech(q,g){if(q.bub){g.remove(q.bub);drain(q.bub);q.bub=null}q.bt=0}
 function speak(q,g,text){clearSpeech(q,g);q.bub=sign(text,'#ffd166');if(S.lv===DEN){q.bub.scale.set(4.6,.86,1);q.bub.position.y=3.04}else q.bub.position.y=(q.v?q.v.n:MP.n)===NIGHT?3.45:2.8;g.add(q.bub);q.bt=2.6}
@@ -1506,19 +1519,46 @@ function friends(dt){const now=performance.now();
     const mv=clamp(Math.hypot(q.x-ox,q.z-oz)/dt/8,0,1);q.ph+=dt*(4+mv*15);const b=q.part.bod;b.scale.set(1,1,1);b.rotation.x=lerp(b.rotation.x,v.s===2?-1.35:v.s===3?.12:0,k);b.position.y=v.s?0:Math.abs(Math.sin(q.ph))*.09*mv;
     for(let i=0;i<4;i++){const f=i<2;q.part['leg'+i].rotation.x=v.s===1?(f?-.75:.75):v.s===3?(f?-1.35:1.35):v.s===2?Math.sin(S.t*13+(i%3?0:3.14))*.7:Math.sin(q.ph+(i===1||i===2?.5:0)+(f?0:2.6))*.95*mv}
     for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0);q.part.fox_tail.rotation.set(v.s?-1.1:-.74,0,.23+Math.sin(S.t*(2+mv*3))*.13);q.part.sloth_tail.rotation.set(v.s?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);q.part.night_tail.rotation.set(-.1,0,Math.sin(S.t*3)*.09)}}
-function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+n+(n===1?' cat':' cats'):'';$('frp').hidden=!MP.room;denControls();$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
+function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+(MP.offline?'Reconnecting…':MP.unsynced?'Sync failed':n+(n===1?' cat':' cats')):'';$('frp').hidden=!MP.room;denControls();$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
 const news=t=>$('fsay').textContent=t;
-function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:S.lv,x:r(P.x),y:r(P.y),z:r(P.z),a:r(Math.atan2(Math.sin(P.a),Math.cos(P.a))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
-function send(){if(!MP.ref)return;const o=myState(),j=JSON.stringify(o),now=performance.now();if(j===MP.last&&now-MP.at<10000)return;MP.last=j;MP.at=now;o.t=firebase.database.ServerValue.TIMESTAMP;MP.ref.set(o).catch(()=>{})}
+function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:roomLocation(S.lv),x:r(P.x),y:r(P.y),z:r(P.z),a:r(Math.atan2(Math.sin(P.a),Math.cos(P.a))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
+function send(){
+  const ref=MP.ref,now=performance.now();
+  if(!ref||MP.offline||(MP.unsynced&&now-MP.at<3000))return;
+  const o=myState(),j=JSON.stringify(o);
+  if(j===MP.last&&now-MP.at<10000)return;
+  MP.last=j;MP.at=now;o.t=firebase.database.ServerValue.TIMESTAMP;
+  ref.set(o).then(()=>{
+    if(ref===MP.ref&&MP.unsynced){MP.unsynced=false;crowd()}
+  }).catch(e=>{
+    if(ref!==MP.ref)return;
+    console.warn('Den sync:',e.code);MP.last='';MP.unsynced=true;crowd()
+  })
+}
 setInterval(send,125);
 const load=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=()=>n(new Error('load'));document.head.append(e)});
 const soon=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('slow')),ms))]);
 async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;news('Finding the den…');
   try{const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';if(!window.firebase?.database){await load(u+'app-compat.js');await Promise.all([load(u+'auth-compat.js'),load(u+'database-compat.js')])}
-    if(!firebase.apps.length)firebase.initializeApp(FB);await firebase.auth().setPersistence('session');const who=await soon(firebase.auth().signInAnonymously(),12000);MP.me=who.user.uid;
-    const den=firebase.database().ref('rooms/'+code),snap=await soon(den.once('value'),12000);if(snap.numChildren()>=MAXP&&!snap.hasChild(MP.me)){news('That den is full. Twelve cats is the most.');return}
-    MP.den=den;MP.ref=den.child(MP.me);MP.room=code;MP.last='';snap.forEach(s=>{gotPeer(s.key,s.val())});const seen=s=>gotPeer(s.key,s.val());den.on('child_added',seen);den.on('child_changed',seen);den.on('child_removed',s=>dropPeer(s.key));
-    MP.con=firebase.database().ref('.info/connected');MP.con.on('value',s=>{if(s.val()&&MP.ref){MP.ref.onDisconnect().remove();MP.last=''}});myLook(true);crowd();news('');enterHollow()}
+    // A duplicated tab inherits session storage. Keep this game's anonymous ID in memory only.
+    if(!MP.app)MP.app=firebase.initializeApp(FB,'wildwood-den');
+    const auth=MP.app.auth();
+    await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+    if(!auth.currentUser)await soon(auth.signInAnonymously(),12000);
+    MP.me=auth.currentUser.uid;
+    const den=MP.app.database().ref('rooms/'+code),snap=await soon(den.once('value'),12000);if(snap.numChildren()>=MAXP&&!snap.hasChild(MP.me)){news('That den is full. Twelve cats is the most.');return}
+    MP.den=den;MP.ref=den.child(MP.me);MP.room=code;MP.last='';MP.offline=MP.unsynced=false;snap.forEach(s=>{gotPeer(s.key,s.val())});const seen=s=>gotPeer(s.key,s.val());den.on('child_added',seen);den.on('child_changed',seen);den.on('child_removed',s=>dropPeer(s.key));
+    MP.con=MP.app.database().ref('.info/connected');
+    MP.con.on('value',s=>{
+      if(!MP.ref)return;
+      MP.offline=!s.val();
+      if(!MP.offline){
+        MP.ref.onDisconnect().remove().catch(e=>console.warn('Den disconnect cleanup:',e.code));
+        MP.last='';send()
+      }
+      crowd()
+    });
+    myLook(true);crowd();news('');enterHollow()}
   catch(e){console.warn('friends:',e.code||e.message);news(e.message==='load'?'Playing with friends only works on the web version of this game.':'Could not reach the den. Check your internet and try again.')}
   finally{MP.busy=false}}
 function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
