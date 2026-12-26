@@ -1494,9 +1494,9 @@ function pose(dt){
   fox.tail.rotation.set(air?-1.1:-.74,0,.23+Math.sin(S.t*(2+mv*3))*.13);
   sloth.tail.rotation.set(air?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);
   night.tail.rotation.set(-.1+(air?-.15:0),0,Math.sin(S.t*(2+mv*5))*.09);
-  head.rotation.x=-bod.rotation.x*.7;tumble(mine,bod,dt);head.rotation.z=S.mode==='title'?Math.sin(S.t*.9)*.1:0;const bk=S.t%3.7<.12?.1:1;lids.forEach(e=>e.scale.y=bk);
+  head.rotation.x=-bod.rotation.x*.7;tumble(mine,bod,head,legs,dt);head.rotation.z=S.mode==='title'?Math.sin(S.t*.9)*.1:0;const bk=S.t%3.7<.12?.1:1;lids.forEach(e=>e.scale.y=bk);
   tailLight.position.set(P.x-Math.sin(P.a)*.9,P.y+1.8,P.z-Math.cos(P.a)*.9);
-  const f=floorAt(P.x,P.z,P.y,.05);blob.visible=f>-50;blob.position.set(P.x,f+.045,P.z);const q=clamp(1.15-(P.y-f)*.07,.55,1.15);blob.scale.set(q,1,q);
+  const f=floorAt(P.x,P.z,P.y,.05);blob.visible=f>-50;blob.position.set(P.x,f+.045,P.z);const q=clamp(1.15-(P.y-f+(mine.lift||0)*2)*.07,.55,1.15);blob.scale.set(q,1,q);
   for(const p of puffs)if(p.t>0){p.t-=dt;p.v.y-=6*dt;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(p.sz*(1+(.55-p.t)));p.m.material.opacity=clamp(p.t*3,0,1);if(p.t<=0)p.m.visible=false}
   for(const r of ripples){r[1]+=dt*.35;const k=r[1]%1;r[0].scale.set(.4+k*2,.2,.4+k*2);r[0].material.opacity=(1-k)*.45}}
 const look=new THREE.Vector3(),want=new THREE.Vector3(),wl=new THREE.Vector3();let camSnap=true,camY=0;
@@ -1631,10 +1631,17 @@ function buildHollow(){
   return room;
 }
 // Slothpaw's own trick. Friends learn of it from a turn that goes the long way round.
-const FLIP=.75;
-function backflip(){if(!MP.room||MP.n!==SLOTH||S.mode!=='play'||S.dead||mine.flip>0)return;mine.flip=FLIP;tone(330,.5,'sine',.16,880);send()}
-function tumble(o,body,dt){if(!(o.flip>0))return;o.flip-=dt;if(o.flip<=0){o.flip=0;body.rotation.x=0;body.position.z=0;return}
-  const u=1-o.flip/FLIP,a=-6.2832*u*u*(3-2*u);body.rotation.x=a;body.position.y=.65*(1-Math.cos(a))+Math.sin(u*3.1416)*1.25;body.position.z=-.65*Math.sin(a)}
+const FLIP=1;
+function backflip(){if(!MP.room||MP.n!==SLOTH||S.mode!=='play'||S.dead||mine.flip>0)return;mine.flip=P.ground?FLIP:FLIP*.8;tone(330,.42,'sine',.16,820,P.ground?.18:0);send()}
+// Crouch, spring up, turn over once with the paws tucked in, open out again and land softly.
+function tumble(o,body,neck,paws,dt){if(!(o.flip>0))return;o.flip-=dt;if(o.flip<=0){o.flip=o.lift=0;body.rotation.x=neck.rotation.x=0;body.position.z=0;return}
+  const u=1-o.flip/FLIP,ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},v=clamp((u-.2)/.62,0,1),dip=u<.2?Math.sin(u/.2*2.6)*.24:u>.82?Math.sin((u-.82)/.18*3.1416)*.2:0;
+  const tuck=ease(v/.3)*ease((1-v)/.32),push=ease(u/.2)*(1-ease(v/.35)),reach=ease((v-.6)/.3)*(1-ease((u-.82)/.12));
+  const a=-6.2832*(v-Math.sin(6.2832*v)*.09)+dip*(u<.2?.5:.3);
+  o.lift=6.6*v*(1-v);body.scale.set(1+dip*.55,1-dip+push*.05,1+dip*.4);
+  body.rotation.x=a;body.position.y=v>0&&v<1?.65*(1-Math.cos(a))+o.lift:0;body.position.z=v>0&&v<1?-.65*Math.sin(a):0;
+  neck.rotation.x=.42*tuck-.3*push-.12*reach;
+  paws.forEach((g,i)=>{g.rotation.x=i<2?1.05*tuck-.7*push-.4*reach:-1.05*tuck+.55*push+.3*reach})}
 const longWay=a=>{const b=a>0?a-6.2832:a+6.2832;return Math.sign(b)*Math.max(3.2,Math.min(6.9,Math.abs(b)))};
 function denControls(){
   const inside=S.lv===DEN, playing=S.mode==='play';
@@ -1700,7 +1707,7 @@ function gotPeer(id,raw){if(id===MP.me)return;const v=raw&&readPeer(raw);if(!v){
   const arriving=v.l===DEN&&q?.v.l!==DEN;
   if(!q){if(MP.peers.size>=MAXP-1)return;q=makePeer(v);MP.peers.set(id,q);crowd()}
   if(v.l!==q.v.l)clearSpeech(q,q.g);
-  if(v.l!==q.v.l||Math.hypot(v.x-q.x,v.y-q.y,v.z-q.z)>12)Object.assign(q,{x:v.x,y:v.y,z:v.z});const o=q.v.o;q.v=v;q.seen=performance.now();const flips=Math.abs(v.a)>3.17;if(flips&&!q.flips)q.flip=FLIP;q.flips=flips;if(o!==v.o)wearPeer(q);
+  if(v.l!==q.v.l||Math.hypot(v.x-q.x,v.y-q.y,v.z-q.z)>12)Object.assign(q,{x:v.x,y:v.y,z:v.z});const o=q.v.o;q.v=v;q.seen=performance.now();const flips=Math.abs(v.a)>3.17;if(flips&&!q.flips)q.flip=v.s===1?FLIP*.8:FLIP;q.flips=flips;if(o!==v.o)wearPeer(q);
   // If simultaneous arrivals picked the same spot, only one of the two moves aside.
   if(arriving&&S.lv===DEN&&MP.me>id&&Math.hypot(v.x-P.x,v.z-P.z)<.6){
     [P.x,P.z]=denSpot();send()
@@ -1781,9 +1788,9 @@ function friends(dt){const now=performance.now();
   for(const o of[mine,...MP.peers.values()])if(o.bub&&(o.bt-=dt)<=0){(o.g||cat).remove(o.bub);drain(o.bub);o.bub=null}
   for(const[id,q]of MP.peers){if(now-q.seen>35000){dropPeer(id);continue}const v=q.v,see=v.l===S.lv&&S.mode!=='title';q.g.visible=see;if(!see)continue;
     const k=1-Math.exp(-dt*11),ox=q.x,oz=q.z;q.x=lerp(q.x,v.x,k);q.y=lerp(q.y,v.y,k);q.z=lerp(q.z,v.z,k);let da=v.a-q.a;da=Math.atan2(Math.sin(da),Math.cos(da));q.a+=da*k;q.g.position.set(q.x,q.y,q.z);q.g.rotation.y=q.a;
-    const mv=clamp(Math.hypot(q.x-ox,q.z-oz)/dt/8,0,1);q.ph+=dt*(4+mv*15);const b=q.part.bod;b.scale.set(1,1,1);b.rotation.x=lerp(b.rotation.x,v.s===2?-1.35:v.s===3?.12:0,k);b.position.y=v.s?0:Math.abs(Math.sin(q.ph))*.09*mv;tumble(q,b,dt);
+    const mv=clamp(Math.hypot(q.x-ox,q.z-oz)/dt/8,0,1);q.ph+=dt*(4+mv*15);const b=q.part.bod;b.scale.set(1,1,1);b.rotation.x=lerp(b.rotation.x,v.s===2?-1.35:v.s===3?.12:0,k);b.position.y=v.s?0:Math.abs(Math.sin(q.ph))*.09*mv;
     for(let i=0;i<4;i++){const f=i<2;q.part['leg'+i].rotation.x=v.s===1?(f?-.75:.75):v.s===3?(f?-1.35:1.35):v.s===2?Math.sin(S.t*13+(i%3?0:3.14))*.7:Math.sin(q.ph+(i===1||i===2?.5:0)+(f?0:2.6))*.95*mv}
-    for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0);q.part.fox_tail.rotation.set(v.s?-1.1:-.74,0,.23+Math.sin(S.t*(2+mv*3))*.13);q.part.sloth_tail.rotation.set(v.s?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);q.part.night_tail.rotation.set(-.1,0,Math.sin(S.t*3)*.09)}}
+    for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0);q.part.fox_tail.rotation.set(v.s?-1.1:-.74,0,.23+Math.sin(S.t*(2+mv*3))*.13);q.part.sloth_tail.rotation.set(v.s?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);q.part.night_tail.rotation.set(-.1,0,Math.sin(S.t*3)*.09);tumble(q,b,q.part.head,[0,1,2,3].map(i=>q.part['leg'+i]),dt)}}
 function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+(MP.offline?'Reconnecting…':MP.unsynced?'Sync failed':n+(n===1?' cat':' cats')):'';$('frp').hidden=!MP.room;denControls();$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
 const news=t=>$('fsay').textContent=t;
 function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:roomLocation(S.lv),x:r(P.x),y:r(P.y),z:r(P.z),a:r((mine.flip>0?longWay:q=>q)(Math.atan2(Math.sin(P.a),Math.cos(P.a)))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
