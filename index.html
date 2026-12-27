@@ -119,7 +119,7 @@ body.inDen #hud>div:not(#frp){display:none}
 <section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="restart" class="quiet">Start the level over</button><button class="returnDen" hidden>Back to den</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="gfx2" class="quiet">Fancy graphics: on</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
 <section id="shop" hidden><header><h2>Pocket's Trading Stump</h2><p id="purse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d9683f"/><circle cx="12" cy="12" r="9" fill="#f0905f"/><g fill="#fff0d6"><ellipse cx="12" cy="15" rx="4" ry="3.2"/><circle cx="6.8" cy="11" r="1.7"/><circle cx="10" cy="7.8" r="1.8"/><circle cx="14" cy="7.8" r="1.8"/><circle cx="17.2" cy="11" r="1.7"/></g></svg><span id="sc">0</span> paw coins</p></header><p>Pocket the magpie swaps treasures for paw coins. Find them in every level, bop creatures for one each, and beat a boss for ten.</p><ul id="goods"></ul><button id="shopx">Back</button></section>
 <section id="friends" class="panel" hidden><div><h2>Play with friends</h2>
-<div id="fin"><p>Share a code to meet in a tree den. Use the speech buttons to suggest a level, then each choose that level.</p><label for="fname">Your cat's name<select id="fname"></select></label><label for="ffur">Fur colour<select id="ffur"></select></label><button id="fnew">Make a new den</button><form id="fjoin"><label for="fkey">Or enter a friend's code<input id="fkey" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button>Join</button></form></div>
+<div id="fin"><p>Share a code to meet in a tree den. Use the speech buttons to suggest a level, then each choose that level.</p><label for="fname">Your cat's name<select id="fname"></select></label><button id="fnew">Make a new den</button><form id="fjoin"><label for="fkey">Or enter a friend's code<input id="fkey" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button>Join</button></form></div>
 <div id="fon" hidden><p>Your den code</p><strong id="fcode"></strong><p id="fcount"></p><p>Use Back to den to meet again. Press 1 to 7 in the den or 1 to 4 in a level, or tap a button to talk.</p><button id="fleave" class="quiet">Leave the den</button></div>
 <p id="fsay" role="status"></p><button id="fback" class="quiet">Back</button></div></section>
 <section id="won" class="panel" hidden><div><h2 id="wonh">The Lantern Tree is lit</h2><p id="wonline"></p><dl><dt>Time</dt><dd id="wt"></dd><dt>Best time</dt><dd id="wb"></dd><dt>Fireflies</dt><dd id="wf"></dd><dt>Feathers</dt><dd id="wq"></dd></dl><button id="next">Play level two</button><button id="again">Play again</button><button id="shop3" class="quiet">Spend paw coins</button><button class="returnDen" hidden>Back to den</button><button id="menu2" class="quiet">Choose a level</button></div></section>
@@ -1588,7 +1588,7 @@ $('goods').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)trad
    Only list numbers and positions are ever sent: no typed names, no chat. */
 const FB={apiKey:'AIzaSyC4xZGDZV9UGgiAHz2khQ1sEIzOr-RT7Lo',authDomain:'warriors-3d-game.firebaseapp.com',databaseURL:'https://warriors-3d-game-default-rtdb.firebaseio.com',projectId:'warriors-3d-game',appId:'1:1084415453344:web:7ec3e97bd7af114e7b81c5'};
 const NAMES=['Goldpelt','Jadewind','Silversplash','Nightbreeze','Lollipopkit','Slothpaw','Foxtail'];
-const FURS=[['Orange',FUR],['Cream','#ffe3b8'],['Grey','#9aa0b5'],['Midnight','#4b4560'],['Brown','#a5673f'],['White','#fbf7f0'],['Blue','#7fb4ea'],['Pink','#f59abb']];
+// Goldpelt is always orange, like every other cat keeps its own coat. The c field stays in the den record because the Firebase rules expect it.
 const FRIENDS_READY=true;
 const SAY=['Hello!','Meow!','Follow me!','Well done!'],MAXP=12;
 
@@ -1891,10 +1891,10 @@ function moveInDen(dt){
 }
 
 const MP={room:'',me:null,ref:null,n:0,c:0,e:0,k:0,last:'',at:0,peers:new Map(),busy:false};
-try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1);MP.c=clamp(d.c|0,0,FURS.length-1)}catch{}
+try{const d=JSON.parse(localStorage.getItem('goldpelt-friend')||'{}');MP.n=clamp(d.n|0,0,NAMES.length-1)}catch{}
 bod.name='bod';head.name='head';legs.forEach((g,i)=>g.name='leg'+i);tail.forEach((g,i)=>g.name='tail'+i);for(const k in outfit)outfit[k].name='o_'+k;
 for(const k in night)night[k].name='night_'+k;for(const k in silver)silver[k].name='silver_'+k;gold.forEach((g,i)=>g.name=g.name||'gold'+i);
-const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),SILVER=NAMES.indexOf('Silversplash'),KIT=NAMES.indexOf('Lollipopkit'),sizeOfCat=n=>n===KIT?.66:1,overhead=(y,n)=>n===KIT?(y-.6)/.66:y,furOf=(n,c)=>n===SILVER?'#58585b':n===FOX?'#f26922':n===JADE||n===KIT?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FURS[c][1];
+const furM=M(FUR),earM=M('#f7951a'),NIGHT=NAMES.indexOf('Nightbreeze'),SLOTH=NAMES.indexOf('Slothpaw'),FOX=NAMES.indexOf('Foxtail'),JADE=NAMES.indexOf('Jadewind'),SILVER=NAMES.indexOf('Silversplash'),KIT=NAMES.indexOf('Lollipopkit'),sizeOfCat=n=>n===KIT?.66:1,overhead=(y,n)=>n===KIT?(y-.6)/.66:y,furOf=n=>n===SILVER?'#58585b':n===FOX?'#f26922':n===JADE||n===KIT?'#30262a':n===SLOTH?cream:n===NIGHT?'#2b2932':FUR;
 // Restore the base parts too, since a friend can be cloned from any active coat.
 function shape(find,n){
   if(n===KIT)n=JADE;// Lollipopkit wears Jadewind's coat at kitten size
@@ -1906,19 +1906,19 @@ function shape(find,n){
     for(const key in parts)if(key!=='glow')find(id+'_'+key).visible=n===index
   }
 }
-function myLook(on){const n=on?MP.n:0;shape(k=>cat.getObjectByName(k),n);cat.scale.setScalar(sizeOfCat(n));furM.color.copy(C(on?furOf(MP.n,MP.c):FUR));earM.color.copy(C(on?furOf(MP.n,MP.c):'#f7951a'))}
+function myLook(on){const n=on?MP.n:0;shape(k=>cat.getObjectByName(k),n);cat.scale.setScalar(sizeOfCat(n));furM.color.copy(C(furOf(n)));earM.color.copy(C(n?furOf(n):'#f7951a'))}
 function sign(text,bg){const c=document.createElement('canvas');c.width=640;c.height=160;const g=c.getContext('2d');g.scale(2,2);g.font='700 40px Figtree,system-ui,sans-serif';const w=Math.min(310,g.measureText(text).width+44);g.fillStyle=bg;g.beginPath();g.moveTo(160-w/2+30,8);g.arcTo(160+w/2,8,160+w/2,72,30);g.arcTo(160+w/2,72,160-w/2,72,30);g.arcTo(160-w/2,72,160-w/2,8,30);g.arcTo(160-w/2,8,160+w/2,8,30);g.fill();g.fillStyle=bg==='#ffd166'?'#2a1d3a':'#fff6e6';g.textAlign='center';g.textBaseline='middle';g.fillText(text,160,42,300);
   const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(2.4,.6,1);return s}
 function makePeer(v){const g=cat.clone(true);
   if(mine.bub)g.remove(g.children[cat.children.indexOf(mine.bub)]);
-  const fur=new THREE.MeshToonMaterial({color:C(furOf(v.n,v.c)),gradientMap:rampT}),tip=tipM.clone(),q=(fur.fxKind='clay',0)||{g,part:{},v,x:v.x,y:v.y,z:v.z,a:v.a,ph:0,k:v.k,bub:null,bt:0,own:[fur,tip]};
+  const fur=new THREE.MeshToonMaterial({color:C(furOf(v.n)),gradientMap:rampT}),tip=tipM.clone(),q=(fur.fxKind='clay',0)||{g,part:{},v,x:v.x,y:v.y,z:v.z,a:v.a,ph:0,k:v.k,bub:null,bt:0,own:[fur,tip]};
   g.traverse(o=>{if(o.name)q.part[o.name]=o;if(o.isSprite){o.material=glowM.clone();if(!o.name.endsWith('_glow'))q.glow=o;q.own.push(o.material)}else if(o.isMesh){if(o.material===furM||o.material===earM)o.material=fur;else if(o.material===tipM)o.material=tip}});q.tip=tip;
   q.tag=sign(NAMES[v.n],'#1d2747');q.tag.position.y=overhead(v.n===NIGHT?2.75:2.15,v.n);g.scale.setScalar(sizeOfCat(v.n));q.tag.scale.divideScalar(sizeOfCat(v.n));shape(k=>q.part[k],v.n);g.add(q.tag);g.visible=false;scene.add(g);wearPeer(q);return q}
 function wearPeer(q){const on=GOODS.filter((_,i)=>q.v.o>>i&1).map(i=>i.id);for(const k in outfit)q.part['o_'+k].visible=on.includes(k);const t=TAIL[on.find(i=>TAIL[i])]||['#ffd166','#d98a20'];q.tip.color.copy(C(t[0]));q.tip.emissive.copy(C(t[1]));q.glow.material.color.set(t[0]);for(const light of [q.part.night_glow,q.part.sloth_glow,q.part.fox_glow]){light.material.color.set(t[0]);light.visible=on.some(i=>TAIL[i])}}
 const drain=s=>{s.material.map.dispose();s.material.dispose()};
 function dropPeer(id){const q=MP.peers.get(id);if(!q)return;scene.remove(q.g);q.own.forEach(m=>m.dispose());drain(q.tag);if(q.bub)drain(q.bub);MP.peers.delete(id);crowd()}
 // Everything received is checked before use; anything odd is ignored.
-function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,FURS.length-1],['l',0,9],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
+function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,7],['l',0,9],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
   v.l=localLocation(v.l);
   for(const k of['x','y','z','a']){if(!Number.isFinite(r[k])||Math.abs(r[k])>500)return null;v[k]=r[k]}
   if(v.l===VALE){v.area=Math.round(v.x/90);if(v.area<0||v.area>4)return null;v.x-=v.area*90}
@@ -2015,7 +2015,7 @@ function friends(dt){const now=performance.now();
     for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0);q.part.fox_tail.rotation.set(v.s?-1.1:-.74,0,.23+Math.sin(S.t*(2+mv*3))*.13);q.part.sloth_tail.rotation.set(v.s?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);q.part.night_tail.rotation.set(-.1,0,Math.sin(S.t*3)*.09);tumble(q,b,q.part.head,[0,1,2,3].map(i=>q.part['leg'+i]),dt)}}
 function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+(MP.offline?'Reconnecting…':MP.unsynced?'Sync failed':n+(n===1?' cat':' cats')):'';$('frp').hidden=!MP.room;denControls();$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
 const news=t=>$('fsay').textContent=t;
-function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:roomLocation(S.lv),x:r(P.x+(S.lv===VALE?area*90:0)),y:r(P.y),z:r(P.z),a:r((mine.flip>0?longWay:q=>q)(Math.atan2(Math.sin(P.a),Math.cos(P.a)))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
+function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:0,l:S.mode==='title'?0:roomLocation(S.lv),x:r(P.x+(S.lv===VALE?area*90:0)),y:r(P.y),z:r(P.z),a:r((mine.flip>0?longWay:q=>q)(Math.atan2(Math.sin(P.a),Math.cos(P.a)))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
 function send(){
   const ref=MP.ref,now=performance.now();
   if(!ref||MP.offline||(MP.unsynced&&now-MP.at<3000))return;
@@ -2042,7 +2042,7 @@ async function outdated(){
   }catch{return false}
 }
 // Each tab remembers its own den and cat, so a reload brings the player back.
-function stay(room=MP.room){try{sessionStorage.setItem('goldpelt-den',[room||'',MP.n,MP.c])}catch{}}
+function stay(room=MP.room){try{sessionStorage.setItem('goldpelt-den',[room||'',MP.n,0])}catch{}}
 // Reloads the page and returns to the same den. At most once in two minutes unless the player asks, so it can never loop.
 function update(code,asked){
   try{
@@ -2066,7 +2066,7 @@ function shareWorld(){
   ref.set({n:0,c:0,l:9,s:0,o:0,e:0,k:TEAM.run,...packed(),t:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{console.warn('Super level sync:',e.code);if(ref===MP.world){TEAM.sent=-1;MP.worldWait=performance.now()+3000}})
 }
 setInterval(shareWorld,125);
-async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;MP.n=+$('fname').value;MP.c=+$('ffur').value;news('Finding the den…');
+async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;MP.n=+$('fname').value;news('Finding the den…');
   if(await outdated()&&update(code))return;
   try{const u='https://www.gstatic.com/firebasejs/10.12.2/firebase-';if(!window.firebase?.database){await load(u+'app-compat.js');await Promise.all([load(u+'auth-compat.js'),load(u+'database-compat.js')])}
     // A duplicated tab inherits session storage. Keep this game's anonymous ID in memory only.
@@ -2095,8 +2095,8 @@ async function enter(code){if(MP.busy||MP.room)return;MP.busy=true;MP.n=+$('fnam
   finally{MP.busy=false}}
 function leave(){if(!MP.room)return;MP.den.off();MP.con.off();MP.side.off();MP.sky.off();MP.world.onDisconnect().cancel();MP.world.remove().catch(()=>{});MP.world=null;TEAM.worlds.clear();MP.ref.onDisconnect().cancel();MP.ref.remove().catch(()=>{});for(const id of[...MP.peers.keys()])dropPeer(id);MP.ref=MP.den=null;MP.room='';stay();if(S.lv===DEN)toTitle();myLook(false);crowd();news('')}
 function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(i=>A[i%32]).join('')}
-$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('ffur').innerHTML=FURS.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('fname').value=MP.n;$('ffur').value=MP.c;const furRow=()=>$('ffur').parentElement.style.display=[NIGHT,SLOTH,FOX,JADE,KIT,SILVER].includes(MP.n)?'none':'';furRow();
-$('fname').onchange=$('ffur').onchange=()=>{MP.n=+$('fname').value;MP.c=+$('ffur').value;furRow();try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n,c:MP.c}))}catch{}stay()};
+$('fname').innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('');$('fname').value=MP.n;
+$('fname').onchange=()=>{MP.n=+$('fname').value;try{localStorage.setItem('goldpelt-friend',JSON.stringify({n:MP.n}))}catch{}stay()};
 $('fnew').onclick=()=>enter(newCode());$('fjoin').onsubmit=e=>{e.preventDefault();const c=$('fkey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(/^[A-HJ-NP-Z2-9]{6}$/.test(c))enter(c);else news('A den code has 6 letters and numbers.')};
 $('levels').onclick=toTitle;
 for(const b of document.querySelectorAll('.returnDen'))b.onclick=enterHollow;
@@ -2211,7 +2211,7 @@ function boot(d){d=d||{};dress();$('shop1').hidden=$('gfx1').hidden=false;$('fr1
   let den='';try{den=sessionStorage.getItem('goldpelt-den')||''}catch{}
   const [room,n,c]=den.split(',');
   // Another tab may have picked a different cat meanwhile; keep this player's own.
-  if(den){$('fname').value=n;$('ffur').value=c;$('fname').onchange()}
+  if(den){$('fname').value=n;$('fname').onchange()}
   if(room){
     stay(room);$('friends').hidden=false;
     // This player's old spot can take a moment to clear, so try once more before giving up.
