@@ -81,11 +81,21 @@ body.inDen #hud>div:not(#frp){display:none}
 @media(max-width:680px) and (hover:none){.inDen #says{bottom:auto;top:62px}}
 @media(max-height:510px){.inDen #says:before{display:none}.inDen #says{bottom:6px;top:auto;gap:3px;padding:4px}.inDen #says button{font-size:12px;min-height:34px;padding:4px 7px}}
 @media(max-width:380px){.inDen #fr{font-size:12px}.inDen #fr:before{content:''}.inDen #hud{gap:3px}}
-</style>
+#vale{background:#95f1cb;color:#232747}
+ .inVale #hud>div:not(#valeStatus):not(#frp){display:none}
+ .inVale #hud{flex-wrap:wrap}
+ .inVale #hud #homeVale{background:#ffdb7a;color:#292039}
+ .inVale #hint{font-size:15px;max-width:86vw}
+ #title{overflow-y:auto}
+ @media(max-height:700px){#title{justify-content:safe center;gap:9px}.picks{gap:6px}.picks button{min-height:40px;padding:6px 15px}}
+ @media(max-width:620px){.inVale #hud{font-size:13px}.inVale #hint{bottom:170px}.inVale #hud #frp{display:none}}
+ @media(max-height:490px){.inVale #hint{bottom:6px;max-width:45vw;font-size:12px;padding:5px 9px}}
+ </style>
 </head>
 <body>
 <canvas id="view" aria-label="3D game view"></canvas>
 <div id="hud" hidden>
+  <div id="valeStatus" hidden></div><button id="homeVale" hidden>Back to meadow</button>
   <div id="lives" aria-label="Health"></div>
   <div aria-label="Fireflies"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd166" opacity=".35"/><circle cx="12" cy="12" r="5" fill="#ffe9a8"/></svg><span id="ff">0</span></div>
   <div aria-label="Paw coins"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d9683f"/><circle cx="12" cy="12" r="9" fill="#f0905f"/><g fill="#fff0d6"><ellipse cx="12" cy="15" rx="4" ry="3.2"/><circle cx="6.8" cy="11" r="1.7"/><circle cx="10" cy="7.8" r="1.8"/><circle cx="14" cy="7.8" r="1.8"/><circle cx="17.2" cy="11" r="1.7"/></g></svg><span id="pc">0</span></div>
@@ -103,7 +113,7 @@ body.inDen #hud>div:not(#frp){display:none}
 <section id="title">
   <h1>Goldpelt of the Wildwood</h1>
   <p>The Lantern Tree has gone dark. Goldpelt, the only cat with a light in his tail, sets out to carry the fireflies home.</p>
-  <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="play3" hidden>Level three<small>Frostpine Summit</small></button><button id="play4" hidden>Level four<small>Cinderfall Crater</small></button><button id="play5" hidden>Level five<small>Starfall Heights</small></button><button id="play6" hidden>Level six<small>Saltwind Shore</small></button><button id="play7" hidden disabled>Super level<small>Beat all six levels to unlock</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button><button class="returnDen" hidden>Back to den</button><button id="fr1" hidden>Play with friends<small>Share a den code</small></button><button id="gfx1" hidden>Fancy graphics<small>On</small></button></div>
+  <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="play3" hidden>Level three<small>Frostpine Summit</small></button><button id="play4" hidden>Level four<small>Cinderfall Crater</small></button><button id="play5" hidden>Level five<small>Starfall Heights</small></button><button id="play6" hidden>Level six<small>Saltwind Shore</small></button><button id="play7" hidden disabled>Super level<small>Beat all six levels to unlock</small></button><button id="vale" hidden>Lantern Vale<small>Explore the portals</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button><button class="returnDen" hidden>Back to den</button><button id="fr1" hidden>Play with friends<small>Share a den code</small></button><button id="gfx1" hidden>Fancy graphics<small>On</small></button></div>
   <dl><dt>Move</dt><dd class="kb">WASD or arrow keys</dd><dd class="tc">Left stick</dd><dt>Jump</dt><dd class="kb">Space, Z or left click. Hold to go higher</dd><dd class="tc">Jump button, hold to go higher</dd><dt>Pounce</dt><dd class="kb">Shift, J or right click, also in the air</dd><dd class="tc">Pounce button, also in the air</dd><dt>Climb</dt><dd>Run into ivy</dd></dl>
 </section>
 <section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="restart" class="quiet">Start the level over</button><button class="returnDen" hidden>Back to den</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="gfx2" class="quiet">Fancy graphics: on</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
@@ -577,7 +587,7 @@ const row=(s,n,m=3)=>[0,1,2,3].slice(0,m).map(i=>s.replace('?',i<n?'':'off')).jo
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const got=()=>feathers.filter(f=>f.got).length;
 const bossOf=()=>[boar,owl,bear,newt,moth,herm,grim][LV.indexOf(cur)],GOAL=['Lantern Tree','Heartroot','Dawn Beacon','Great Hearth','Moon Lantern','Harbour Light','Storm Lantern'];
-function hud(){if(S.lv===DEN)return;$('lives').innerHTML=row(flame,S.hp,maxHp());$('pc').textContent=W.coins;$('ff').textContent=S.ff;$('fe').innerHTML=row(quill,got());[...$('boss').querySelectorAll('i')].forEach((e,i)=>e.className=i<bossOf().hp?'':'off')}
+function hud(){if(S.lv===DEN||S.lv===VALE)return;$('lives').innerHTML=row(flame,S.hp,maxHp());$('pc').textContent=W.coins;$('ff').textContent=S.ff;$('fe').innerHTML=row(quill,got());[...$('boss').querySelectorAll('i')].forEach((e,i)=>e.className=i<bossOf().hp?'':'off')}
 const touchy=()=>document.body.classList.contains('touching');
 const HINTS=[[-9,5,'Follow the fireflies into the wildwood'],[5,10,()=>touchy()?'Hold Jump to leap higher':'Hold Space or left click to leap higher'],[10,19,'Land on beetles to bop them'],[27,33,()=>`Need more reach? Press ${touchy()?'Pounce':'Shift'} in mid-air`],[50,59,()=>`Thornbacks are spiny on top. Press ${touchy()?'Pounce':'Shift'} to bowl them over`],[69,75.2,'Run into the ivy and keep pushing to climb'],[106,113,'Orange leaves sink. Keep moving'],[128,136,'Mind the logs. Jump them or sidestep']];
 let hintNow='';
@@ -587,12 +597,14 @@ function hint(){let h='';const d=-P.z;if(S.mode==='play'){if(S.fight&&cur===L7)h
 function spawn(){boarG.position.set(boar.x,13,boar.z);const c=S.cp<0?START:{x:0,y:cps[S.cp].y,z:-cps[S.cp].d};Object.assign(P,{x:c.x,y:c.y+.1,z:c.z,vx:0,vy:0,vz:0,a:Math.PI,dash:0,inv:1.2,climb:false,ground:null,lock:0,buf:0,pb:0});
   if(!S.beaten){S.fight=false;Object.assign(boar,{x:0,z:-177,a:0,s:'wait',t:0,hp:3});owlReset();bearReset();newtReset();mothReset();hermReset()}reset5();reset6();if(L2.raft)Object.assign(L2.raft,{z:L2.raft.z0,go:false});P.ride=null;chimes.forEach(c=>c.t=0);S.dead=0;$('fade').style.opacity=0;camSnap=true;$('boss').hidden=true;hud()}
 function setLevel(n){
+  if(n===VALE&&!gardens[area])gardens[area]=buildGarden(area);
+  gardens.forEach((L,i)=>L.root.visible=n===VALE&&i===area);
   if(n===DEN&&!hollow)hollow=buildHollow();
   if(hollow)hollow.root.visible=n===DEN;
   clearSpeech(mine,cat);
   for(const fog of stinkClouds)fog.visible=false;
   for(const q of MP.peers.values())clearSpeech(q,q.g);
-  use(n===DEN?hollow:LV[n-1]);S.lv=n;LV.forEach(L=>L===cur?scene.add(L.root):scene.remove(L.root));const k=sky.children,u=k[0].material.uniforms;['a','b','c'].forEach((q,i)=>u[q].value.set(cur.sky[i]));k[1].material.color.copy(C(cur.disc));cur.hills.forEach((h,i)=>k[2+i].material.color.copy(C(h)));
+  use(n===VALE?gardens[area]:n===DEN?hollow:LV[n-1]);S.lv=n;LV.forEach(L=>L===cur?scene.add(L.root):scene.remove(L.root));const k=sky.children,u=k[0].material.uniforms;['a','b','c'].forEach((q,i)=>u[q].value.set(cur.sky[i]));k[1].material.color.copy(C(cur.disc));cur.hills.forEach((h,i)=>k[2+i].material.color.copy(C(h)));
   scene.fog.color.set(cur.fog);hemi.color.copy(C(cur.hemiC[0]));hemi.groundColor.copy(C(cur.hemiC[1]));sun.color.copy(C(cur.sunC));sun.intensity=cur.sunI;tailLight.intensity=cur.tail;$('boss').firstChild.nodeValue=cur.boss;const hearts=cur.hearts||3,bar=$('boss').lastElementChild;bar.innerHTML='<i></i>'.repeat(hearts);bar.style.gridTemplateColumns=`repeat(${hearts},1fr)`}
 function fresh(){Object.assign(S,{time:0,hp:3,ff:0,cp:-1,fight:false,beaten:false,winT:0,combo:0});coins.forEach(c=>{c.got=false;[c.x,c.y,c.z]=c.o});flies.forEach(f=>{[f.x,f.y,f.z]=f.o;f.live=false;f.got=!!f.spare;f.s.visible=!f.spare});feathers.forEach(f=>{f.got=false;f.g.visible=true});foes.forEach(f=>{f.dead=0;f.g.visible=true;f.g.rotation.set(0,0,0);f.g.scale.setScalar(1);f.x=f.hx;f.z=f.hz});logs.forEach(l=>{l.on=false;l.g.visible=false});cps.forEach(c=>{c.lit=false;c.g.visible=false;c.m.color.copy(C('#59608c'));c.m.emissive.set(0)});cur.lampM.emissive.set(0);cur.lampM.color.copy(C('#6b6f96'));cur.lampG.forEach(g=>g.visible=false);hemi.intensity=cur.hemi;cur.bloom?.scale.setScalar(.8);shards.forEach(q=>{q.s='hang';q.h=9.5;q.t=1});wall.forEach(w=>w.s.on=w.g.visible=true);spawn()}
 function light(i){S.cp=i;for(let k=0;k<=i;k++){const c=cps[k];c.lit=true;c.g.visible=true;c.m.color.copy(C('#ffd166'));c.m.emissive.copy(C('#c98a20'))}}
@@ -637,7 +649,7 @@ function player(dt){
     if(P.vy<=0&&y0>=s.top-(s.bounce?1.1:.14)-Math.abs(s.dy)&&P.y<=s.top){P.y=s.top;if(s.bounce){P.vy=s.bounce;P.dashed=false;P.cut=false;s.pop=1;sfx.boing();puff(P.x,P.y,P.z,8,'#f2a0b5');P.ground=null;break}
       if(!was&&P.vy<-6){P.sq=.28;puff(P.x,P.y+.05,P.z,4,'#ffe9d2',1.8)}P.vy=0;P.ground=s;P.ride=s.raft||s.path||s.tour?s:null;if(P.dash<=0)P.dashed=false}
     else if(P.vy>0&&y0+PH<=s.top-s.h+.12&&P.y+PH>s.top-s.h){P.y=s.top-s.h-PH;P.vy=0}}
-  if(P.y<-1.7&&!S.dead){puff(P.x,-1.7,P.z,16,cur.splash||'#cfe4ff',5,.22);sfx.thud();S.hp--;hud();faint()}
+  if(S.lv!==VALE&&P.y<-1.7&&!S.dead){puff(P.x,-1.7,P.z,16,cur.splash||'#cfe4ff',5,.22);sfx.thud();S.hp--;hud();faint()}
 }
 
 /* ---------- Everything else that moves ---------- */
@@ -1478,7 +1490,11 @@ function pickups(dt){S.comboT-=dt;if(S.comboT<0)S.combo=0;
 function win(){S.mode='win';denControls();S.winT=0;cur.lampM.color.copy(C('#ffe9a8'));cur.lampM.emissive.copy(C('#e0a030'));sfx.win();$('hint').style.opacity=0;hintNow='';
   const key=S.lv===1?'wick-best':'wick-best-'+S.lv;let best=null;try{best=+localStorage.getItem(key)||null;if(!best||S.time<best)localStorage.setItem(key,best=S.time)}catch{best=best||S.time}
   const n=got();$('wt').textContent=mmss(S.time);$('wb').textContent=mmss(best);$('wf').textContent=S.ff+' of '+flies.length;$('wq').textContent=n+' of 3';
-  $('wonh').textContent=['The Lantern Tree is lit','The Heartroot is awake','The Dawn Beacon is burning','The Great Hearth is glowing','The Moon Lantern is shining','The Harbour Light is shining','You did it together! The Storm Lantern is blazing'][S.lv-1];const locked=S.lv>=LV.length||S.lv===6&&champion()<6;$('next').textContent=S.lv===6?'Play the super level':'Play level '+['','two','three','four','five','six'][S.lv];$('next').hidden=locked;$('again').className=locked?'':'quiet';if(cur===L7){mark(B7.won);S.beaten=true}
+  $('wonh').textContent=['The Lantern Tree is lit','The Heartroot is awake','The Dawn Beacon is burning','The Great Hearth is glowing','The Moon Lantern is shining','The Harbour Light is shining','You did it together! The Storm Lantern is blazing'][S.lv-1];const locked=S.lv>=LV.length||S.lv===6&&champion()<6;$('next').textContent=S.lv===6?'Play the super level':'Play level '+['','two','three','four','five','six'][S.lv];$('next').hidden=locked;$('again').className=locked?'':'quiet';if(cur===L7){
+    access=true;mark(B7.won);S.beaten=true;
+    $('next').textContent='Explore Lantern Vale';$('next').hidden=false;$('again').className='quiet';
+    $('wonline').textContent='Beyond the storm, four portals await. Step into the meadow to find the first.';return
+  }
   $('wonline').textContent=n===3?'Every feather found. The whole wildwood is purring.':'Goldpelt curls up in the glow. '+(n===2?'One feather is':3-n+' feathers are')+' still out there.'}
 
 /* ---------- Cat animation and camera ---------- */
@@ -1501,7 +1517,14 @@ function pose(dt){
   for(const r of ripples){r[1]+=dt*.35;const k=r[1]%1;r[0].scale.set(.4+k*2,.2,.4+k*2);r[0].material.opacity=(1-k)*.45}}
 const look=new THREE.Vector3(),want=new THREE.Vector3(),wl=new THREE.Vector3();let camSnap=true,camY=0;
 function camera(dt){const tall=cam.aspect<1,far=tall?1.4:1;
-  if(S.lv===DEN){
+  if(S.lv===VALE){
+    const zoom=area?(tall?1.28:1):Math.max(1.17,Math.min(3.15,1.23/cam.aspect));
+    const lift=area?(P.ground?P.y:Math.max(valeSpawn.top,P.y-1.5)):0;
+    const x=area?P.x*.82:P.x*(tall?.95:.72);
+    want.set(x,lift+8.4*zoom,P.z+10.6*zoom);
+    wl.set(x,lift+.6,P.z-3.9)
+  }
+  else if(S.lv===DEN){
     const scale=tall?1.34:1;
     want.set(P.x*.8,7*scale,12*scale+P.z*.83);
     wl.set(P.x*.8,1.25+Math.max(0,P.y-1)*.6,P.z*.83-.65);
@@ -1522,7 +1545,7 @@ const pawT=new THREE.CanvasTexture(pawC);pawT.encoding=THREE.sRGBEncoding;pawT.c
 const coinG=new THREE.CylinderGeometry(.4,.4,.11,26).rotateX(Math.PI/2),coinF=new THREE.MeshBasicMaterial({map:pawT}),coinM=[M('#d9683f',{glow:'#5a2010'}),coinF,coinF];
 LV.forEach(L=>{L.coinMesh=new THREE.InstancedMesh(coinG,coinM,L.coins.length);L.coinMesh.frustumCulled=false;L.root.add(L.coinMesh)});
 const spin=new THREE.Object3D();
-function money(dt){if(cur===hollow)return;coins.forEach((c,i)=>{const dx=P.x-c.x,dy=P.y+.6-c.y,dz=P.z-c.z,l=Math.hypot(dx,dy,dz);
+function money(dt){if(cur===hollow||S.lv===VALE)return;coins.forEach((c,i)=>{const dx=P.x-c.x,dy=P.y+.6-c.y,dz=P.z-c.z,l=Math.hypot(dx,dy,dz);
     if(!c.got&&!S.dead){if(wears('magnet')&&l<5){const k=Math.min(1,dt*11/l);c.x+=dx*k;c.y+=dy*k;c.z+=dz*k}if(l<1.15){c.got=true;earn(1);puff(c.x,c.y,c.z,4,'#f0905f',2.4,.09)}}
     spin.position.set(c.x,c.y+Math.sin(S.t*2.2+i)*.08,c.z);spin.rotation.y=S.t*2.6+i*.4;spin.scale.setScalar(c.got?0:1);spin.updateMatrix();cur.coinMesh.setMatrixAt(i,spin.matrix)});cur.coinMesh.instanceMatrix.needsUpdate=true}
 
@@ -1572,9 +1595,197 @@ const SAY=['Hello!','Meow!','Follow me!','Well done!'],MAXP=12;
 // A separate multiplayer space. Keep it out of the campaign.
 // Keep the current den's network location fixed when more campaign levels are added.
 const DEN_SLOT=7,DEN=LV.length+1;
-const roomLocation=n=>n===DEN?DEN_SLOT:n>=DEN_SLOT?n+1:n;
-const localLocation=n=>n===DEN_SLOT?DEN:n>DEN_SLOT?n-1:n;
+const roomLocation=n=>n===VALE?9:n===DEN?DEN_SLOT:n>=DEN_SLOT?n+1:n;
+const localLocation=n=>n===9?VALE:n===DEN_SLOT?DEN:n>DEN_SLOT?n-1:n;
 const invites=[...[1,2,3,4,5,6].map(n=>"Let's go to level "+n),"Let's do the super level!"];
+// Lantern Vale is separate from the campaign. A saved Stormcrown win opens it.
+const VALE=DEN+1,paths=[
+  {name:'Petal Steps',x:-8,z:-2,color:'#ff929e',turf:'#92cf78',bark:'#975873',leaves:['#ffb0a1','#ff7f95','#f484ae'],steps:[[-1,0],[1,.4],[2,.8],[0,1.2],[-2,1.6],[0,2]]},
+  {name:'Glass Lake',x:-3,z:-6,color:'#79e8ff',turf:'#9ae3f0',bark:'#5265a5',leaves:['#78cfea','#a7f3eb','#a0adfc'],steps:[[1,.3],[3,.7],[1,.9],[-1,.9],[-3,1.5],[-1,2],[0,2.3]]},
+  {name:'Bellcaps',x:3,z:-6,color:'#c5a0ff',turf:'#b699e3',bark:'#624884',leaves:['#ad8bdd','#db9cfa','#f3beff'],steps:[[-1,0],[-2,3.4],[0,4],[2,4],[3,7.4],[1,8],[-1,8]]},
+  {name:'Sunspire',x:8,z:-2,color:'#ffbf55',turf:'#ffc462',bark:'#985348',leaves:['#ffa157','#f27955','#ffda6b'],steps:[[2,.5],[3,1.3],[1,2],[-1,2.4],[-3,3.1],[-1,3.8],[1,4.6],[0,5.3]]}
+];
+const gardens=[];
+let area=0,cleared=0,access=false,valeSpawn,notice='',noticeUntil=0;
+try{access=+localStorage.getItem('wick-best-7')>0;cleared=clamp(parseInt(localStorage.getItem('wick-vale'),10)||0,0,paths.length)}catch{}
+function buildGarden(id){
+  const path=paths[id-1],L=newLevel({name:path?path.name:'Lantern Vale',...Object.fromEntries(['disc','hills','hemiC','sunC','tail','bass'].map(k=>[k,L1[k]])),
+    sky:['#42358d','#d58ee6','#ffd8aa'],fog:'#f3b7cc',sunI:.88,hemi:.96,boss:'',gates:[],stars:[],floors:[]},false);
+  use(L);
+  const shape=new THREE.Shape();
+  for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?.46:1;shape[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}
+  shape.closePath();
+  const starGeo=new THREE.ExtrudeGeometry(shape,{depth:.18,bevelSize:.074,bevelThickness:.08,bevelSegments:2});
+  const gold=M('#ffd438',{glow:'#9a4910'});
+  const star=(x,y,z,r,parent)=>mesh(starGeo,gold,x,y,z,r,r,r,parent);
+  function gate(x,y,z,i){
+    const c=paths[i].color,g=new THREE.Group();g.position.set(x,y,z);root.add(g);
+    const hoop=new THREE.TorusGeometry(1.47,.23,10,48);
+    mesh(hoop,M('#513c69'),0,1.58,0,1,1,1,g);
+    const rim=mesh(new THREE.TorusGeometry(1.46,.093,8,48),gold,0,1.58,.2,1,1,1,g);
+    const pane=mesh(new THREE.CircleGeometry(1.4,48),flat('#44395e'),0,1.58,0,1,1,1,g);
+    const spin=new THREE.Group();spin.position.set(0,1.58,.04);g.add(spin);
+    for(let n=0;n<3;n++){
+      const arc=mesh(new THREE.TorusGeometry(1.18-n*.3,.038,6,30,4.6),flat('#fff4d3'),0,0,0,1,1,1,spin);
+      arc.rotation.z=n*2.1
+    }
+    const jewel=star(0,1.58,.19,.49,g);
+    const lock=new THREE.Group();g.add(lock);
+    mesh(new THREE.TorusGeometry(.27,.075,8,18),M('#ffdda0'),0,1.78,.17,1,1,1,lock);
+    mesh(new THREE.BoxGeometry(.81,.62,.2),M('#ffdda0'),0,1.36,.2,1,1,1,lock);
+    mesh(sph,M('#624456'),0,1.37,.31,.09,.14,.03,lock);
+    for(const side of [-1,1]){
+      mesh(cyl,M('#654568'),side*1.3,.22,0,.51,.52,.5,g);
+      for(let k=0;k<3;k++)mesh(kinds.gem[0],M(c),side*(1.59+k*.29),.33,0,.22,.82-k*.16,.25,g).rotation.z=-side*(.13+k*.34)
+    }
+    const tag=sign(id?'Return gate':(i+1)+'  '+paths[i].name,'#28203f');
+    tag.position.y=3.86;tag.scale.set(4.35,1.02,1);g.add(tag);
+    L.gates.push({x,y,z,i,rim,pane,spin,jewel,lock,c})
+  }
+  const floor=(x,d,w,l,y,style)=>{const s=island(x,d,w,l,y,3,style);L.floors.push(s);return s};
+  if(!id){
+    floor(0,0,31,28,0,{grass:'#66b991',dirt:'#76567a'});
+    for(let i=0;i<4;i++){
+      const {x,z,color}=paths[i];gate(x,0,z,i);
+      for(let k=1;k<=9;k++){
+        const t=k/10;
+        put('rock',x*t+.3*Math.sin(6*t),.01,3+(z-3)*t,.43,.065,.34,k%2?color:'#ffddaf',k)
+      }
+    }
+    for(let k=0;k<32;k++){
+      const a=k*Math.PI/16;
+      put('rock',3.1*Math.sin(a),.015,3+3.1*Math.cos(a),.35,.06,.24,'#ffe6ac',a)
+    }
+    for(const side of [-1,1]){
+      for(let k=0;k<5;k++)tree(side*(12+k%2),0,7-k*4.4,.68,paths[k%4].leaves);
+      for(let k=0;k<3;k++)stump(side*(6+2*k),-8+k*.55,1.08,.6+k*.73,-.4);
+      mushroom(side*9,-4,0)
+    }
+    const crown=new THREE.Group();root.add(crown);L.crown=crown;
+    for(let i=0;i<4;i++)star((i-1.5)*1.28,2.8,-10.8,.48,crown);
+    tree(0,0,-12,.93,['#ffc96e','#ff9d80','#ffdb83'])
+  }else{
+    const style={grass:path.turf,dirt:path.bark,bare:true};
+    floor(0,0,8,7,0,style);
+    path.steps.forEach(([x,y],i)=>{
+      const d=5+i*4.15,bounce=id===3&&(i===0||i===3);
+      if(bounce)mushroom(x,d,y-1);
+      else{
+        const w=id===4?3.1:3.9;
+        if(id===4&&i%2===1){
+          const deck=new THREE.Group();root.add(deck);
+          mesh(slab(w-.32,w-.32,.35,.65),M('#ffeb96'),x,y-.51,-d,1,1,1,deck);
+          mesh(slab(w-.66,w-.66,1.5,.65),M('#a65568'),x,y-2,-d,1,1,1,deck);
+          L.floors.push(box(x,d,w,w,y,2,{deck,glide:{x,phase:i}}))
+        }else{
+          const s=floor(x,d,w,w,y,style);
+          if(id===2&&i%2===0){
+            s.ice=true;
+            for(let n=0;n<3;n++)put('rock',x+n*.44-.45,y+.012,-d,.07,.025,.97,'#e9fcff',.48)
+          }
+          if(id===1)for(const side of [-1,1]){
+            const px=x+side*1.36,pz=-d+side*1.27;
+            for(let j=0;j<5;j++)put('blob',px+.21*Math.cos(j*1.257),y+.05,pz+.21*Math.sin(j*1.257),.19,.08,.19,path.color);
+            put('dot',px,y+.13,pz,.16,.11,.16,'#ffdb6a')
+          }
+        }
+      }
+      if([1,id===3?4:3,path.steps.length-1].includes(i)){
+        const g=new THREE.Group();root.add(g);g.position.set(x,y+1.12,-d);
+        star(0,0,0,.56,g);const halo=glow(1.07);halo.position.z=-.26;g.add(halo);L.stars.push({g,x,y,z:-d,step:i})
+      }
+      const side=i%2?1:-1;
+      island(side*10,d,4,4,y-1.7,4,style);tree(side*10,y-1.7,-d,.65,path.leaves)
+    });
+    const last=path.steps[path.steps.length-1],end=6+path.steps.length*4.15;
+    floor(0,end,9,7,last[1],style);gate(0,last[1],-end,id-1)
+  }
+  // Cloud banks and distant tree islands frame the playable platforms.
+  for(let i=0;i<86;i++){
+    const x=rnd(-42,42),z=rnd(-70,13);
+    put('blob',x,rnd(-10,-6),z,rnd(3,7),rnd(2,3.3),rnd(3,7),pick(['#ffdcdb','#eac5ee','#ffe9d5']),rnd(6))
+  }
+  for(let i=0;i<14;i++){
+    const x=rnd(-48,48),z=-rnd(20,64),y=rnd(0,9);
+    if(Math.abs(x)<14)continue;
+    put('rock',x,y-3,z,3,3.5,3,'#745680');put('blob',x,y,z,3.6,.8,3.6,'#68b699');
+    tree(x,y,z,.6,paths[i%4].leaves)
+  }
+  plant();return L
+}
+function lightGates(){
+  const count=cur.stars.filter(s=>!s.g.visible).length;
+  if(cur.crown)cur.crown.children.forEach((s,i)=>s.visible=i<cleared);
+  for(const g of cur.gates){
+    g.open=area?count===3:g.i<=cleared;
+    g.spin.visible=g.jewel.visible=g.open;g.lock.visible=!g.open;
+    g.rim.material=M(g.open?g.c:'#9589ad',g.open?{glow:g.c}:undefined);
+    g.pane.material.color.copy(C(g.open?g.c:'#453f66'));
+    g.pane.material.color.multiplyScalar(g.open?.54:1);
+    g.jewel.material=area||g.i<cleared?M('#ffdc55',{glow:'#d17a1c'}):M('#fff4dc',{glow:'#fff4dc'})
+  }
+  $('valeStatus').textContent=area?paths[area-1].name+'  ★ '+count+'/3':'Lantern Vale  ★ '+cleared+'/4';
+}
+function resetGardenCat(){
+  Object.assign(P,{x:valeSpawn.x,y:valeSpawn.top+.05,z:valeSpawn.z,vx:0,vy:0,vz:0,ground:null,ride:null,wall:null,climb:false,lock:0,dash:0,dashed:false,inv:0,buf:0,pb:0,a:Math.PI});
+  if(!area)P.z=5;
+  if(MP.room&&valeSpawn===cur.floors[0]){
+    const spot=[0,-1.6,1.6,-3,3].find(x=>![...MP.peers.values()].some(({v})=>v.l===VALE&&v.area===area&&Math.hypot(x-v.x,P.z-v.z)<1.35));
+    if(spot!=null)P.x=spot
+  }
+  camSnap=true
+}
+function visitVale(id=0,message=''){
+  if(!access||id>cleared+1||id>paths.length)return;
+  drop();wake();area=id;setLevel(VALE);
+  Object.assign(S,{mode:'play',time:0,cp:-1,beaten:false,shake:0,fight:false,dead:0});
+  spawn();hemi.intensity=cur.hemi;valeSpawn=cur.floors[0];resetGardenCat();
+  cur.stars.forEach(s=>s.g.visible=true);notice=message;noticeUntil=S.t+3.6;
+  hintNow='';$('hint').style.opacity=0;lightGates();show();send()
+}
+function gardenTick(dt){
+  for(const s of cur.floors)if(s.glide){
+    const x=s.glide.x+Math.sin(S.t*1.5+s.glide.phase)*.95;
+    s.dx=x-s.x;s.x=x;s.deck.position.x=x-s.glide.x
+  }
+  player(dt);
+  if(!area){P.x=clamp(P.x,-14.6,14.6);P.z=clamp(P.z,-13.1,13.1)}
+  else if(P.y<-1.5){resetGardenCat();sfx.pop()}
+  if(area&&P.ground&&cur.floors.includes(P.ground)&&!P.ground.glide)valeSpawn=P.ground;
+  for(const s of cur.stars)if(s.g.visible){
+    const floor=cur.floors.find(p=>p.z===s.z);
+    s.g.position.x=floor?floor.x:s.x;
+    s.g.position.y=s.y+1.12+.16*Math.sin(S.t*3+s.step);s.g.rotation.y=S.t*2;
+    if(Math.hypot(P.x-s.g.position.x,P.z-s.z)<1.28&&P.y>=s.y-.35&&P.y<s.y+4.3){
+      s.g.visible=false;sfx.feather();puff(P.x,P.y+1,P.z,9,'#ffe674');lightGates()
+    }
+  }
+  let text=area?cur.stars.every(s=>!s.g.visible)?'Run through the glowing return gate':[
+    'Jump between the flower islands and collect three stars.',
+    'The blue ice is slippery. Jump to brake.',
+    'Bounce on the mushrooms to reach the high islands.',
+    'Time your jumps onto the moving islands.'
+  ][area-1]:cleared===4?'All four portals are yours to explore!':'Walk into portal '+(cleared+1)+' · '+paths[cleared].name;
+  for(const g of cur.gates){
+    g.spin.rotation.z=S.t;g.jewel.rotation.z=.16*Math.sin(3*S.t);
+    const d=Math.hypot(P.x-g.x,P.z-g.z);
+    if(d<3.4&&!g.open)text=area?'Find all three stars to light this gate.':'Finish '+paths[g.i-1].name+' to open '+paths[g.i].name;
+    if(d>1.25||Math.abs(P.y-g.y)>2.8||!g.open)continue;
+    sfx.lit();
+    if(!area)return visitVale(g.i+1);
+    if(area<=cleared)return visitVale();
+    cleared=area;earn(25);
+    try{localStorage.setItem('wick-vale',cleared)}catch{}
+    return visitVale(0,(cleared===4?'Lantern Vale complete!':paths[cleared].name+' is open!')+'  +25 paw coins')
+  }
+  if(!area&&cleared<4){
+    const goal=paths[cleared],dx=goal.x-P.x,dz=goal.z-P.z;
+    if(Math.hypot(dx,dz)>4)text+='  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8]
+  }
+  if(S.t<noticeUntil&&notice)text=notice;
+  if(hintNow!==text){hintNow=text;$('hint').textContent=text;$('hint').style.opacity=1}
+}
+
 let hollow;
 function buildHollow(){
   const room=newLevel({...Object.fromEntries(['sky','disc','hills','fog','hemiC','sunC','tail'].map(k=>[k,L1[k]])),sunI:.86,hemi:.95,boss:''},false);
@@ -1646,9 +1857,17 @@ const longWay=a=>{const b=a>0?a-6.2832:a+6.2832;return Math.sign(b)*Math.max(3.2
 function denControls(){
   const inside=S.lv===DEN, playing=S.mode==='play';
   document.body.classList.toggle('inDen',inside);
-  $('says').hidden=!playing||!MP.room;
+  $('says').hidden=!playing||!MP.room||S.lv===VALE;
   $('levels').hidden=!inside||!playing;
-  $('restart').hidden=inside;
+  const exploring=S.lv===VALE;
+  document.body.classList.toggle('inVale',exploring);
+  $('valeStatus').hidden=!exploring;$('homeVale').hidden=!exploring||!area||!playing;
+  $('vale').hidden=!access;
+  $('restart').hidden=inside||(exploring&&!area);
+  $('restart').textContent=exploring?'Restart this course':'Start the level over';
+  if(!exploring&&S.mode!=='play')$('hint').style.opacity=0;
+  if(exploring){$('hint').style.opacity=playing?1:0}
+
   for(const b of document.querySelectorAll('.returnDen'))b.hidden=!MP.room||inside;
   $('says').innerHTML=(inside?invites:SAY).map((s,i)=>`<button data-i="${i}">${s}</button>`).join('')+(MP.room&&MP.n===SLOTH?'<button data-i="flip">Backflip!</button>':'');
 }
@@ -1699,22 +1918,24 @@ function wearPeer(q){const on=GOODS.filter((_,i)=>q.v.o>>i&1).map(i=>i.id);for(c
 const drain=s=>{s.material.map.dispose();s.material.dispose()};
 function dropPeer(id){const q=MP.peers.get(id);if(!q)return;scene.remove(q.g);q.own.forEach(m=>m.dispose());drain(q.tag);if(q.bub)drain(q.bub);MP.peers.delete(id);crowd()}
 // Everything received is checked before use; anything odd is ignored.
-function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,FURS.length-1],['l',0,DEN],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
+function readPeer(r){if(!r||typeof r!=='object')return null;const v={};for(const[k,a,b]of[['n',0,NAMES.length-1],['c',0,FURS.length-1],['l',0,9],['s',0,3],['o',0,511],['e',0,SAY.length-1],['k',0,1e6]]){if(!Number.isInteger(r[k])||r[k]<a||r[k]>b)return null;v[k]=r[k]}
   v.l=localLocation(v.l);
-  for(const k of['x','y','z','a']){if(!Number.isFinite(r[k])||Math.abs(r[k])>500)return null;v[k]=r[k]}return v}
+  for(const k of['x','y','z','a']){if(!Number.isFinite(r[k])||Math.abs(r[k])>500)return null;v[k]=r[k]}
+  if(v.l===VALE){v.area=Math.round(v.x/90);if(v.area<0||v.area>4)return null;v.x-=v.area*90}
+  return v}
 function gotPeer(id,raw){if(id===MP.me)return;const v=raw&&readPeer(raw);if(!v){dropPeer(id);return}let q=MP.peers.get(id);
   if(q&&(q.v.n!==v.n||q.v.c!==v.c)){dropPeer(id);q=null}
   const arriving=v.l===DEN&&q?.v.l!==DEN;
   if(!q){if(MP.peers.size>=MAXP-1)return;q=makePeer(v);MP.peers.set(id,q);crowd()}
-  if(v.l!==q.v.l)clearSpeech(q,q.g);
-  if(v.l!==q.v.l||Math.hypot(v.x-q.x,v.y-q.y,v.z-q.z)>12)Object.assign(q,{x:v.x,y:v.y,z:v.z});const o=q.v.o;q.v=v;q.seen=performance.now();const flips=Math.abs(v.a)>3.17;if(flips&&!q.flips)q.flip=v.s===1?FLIP*.8:FLIP;q.flips=flips;if(o!==v.o)wearPeer(q);
+  if(v.l!==q.v.l||v.area!==q.v.area)clearSpeech(q,q.g);
+  if(v.l!==q.v.l||v.area!==q.v.area||Math.hypot(v.x-q.x,v.y-q.y,v.z-q.z)>12)Object.assign(q,{x:v.x,y:v.y,z:v.z});const o=q.v.o;q.v=v;q.seen=performance.now();const flips=Math.abs(v.a)>3.17;if(flips&&!q.flips)q.flip=v.s===1?FLIP*.8:FLIP;q.flips=flips;if(o!==v.o)wearPeer(q);
   // If simultaneous arrivals picked the same spot, only one of the two moves aside.
   if(arriving&&S.lv===DEN&&MP.me>id&&Math.hypot(v.x-P.x,v.z-P.z)<.6){
     [P.x,P.z]=denSpot();send()
   }
   if(v.k===q.k)return;
   q.k=v.k;
-  if(v.l!==S.lv)return;
+  if(v.l!==S.lv||(S.lv===VALE&&v.area!==area))return;
   if(v.k>=FART_EVENT){
     if(v.l===DEN&&v.n===SLOTH&&performance.now()>=(q.nextFart||0)){
       q.nextFart=performance.now()+1800;
@@ -1778,6 +1999,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))fart()
 });
 function emote(i){
+  if(S.lv===VALE)return;
   const text=(S.lv===DEN?invites:SAY)[i];
   if(!text||!MP.room||S.mode!=='play'||mine.bt>1.8)return;
   MP.e=i%4;
@@ -1786,14 +2008,14 @@ function emote(i){
 }
 function friends(dt){const now=performance.now();
   for(const o of[mine,...MP.peers.values()])if(o.bub&&(o.bt-=dt)<=0){(o.g||cat).remove(o.bub);drain(o.bub);o.bub=null}
-  for(const[id,q]of MP.peers){if(now-q.seen>35000){dropPeer(id);continue}const v=q.v,see=v.l===S.lv&&S.mode!=='title';q.g.visible=see;if(!see)continue;
+  for(const[id,q]of MP.peers){if(now-q.seen>35000){dropPeer(id);continue}const v=q.v,see=v.l===S.lv&&(S.lv!==VALE||v.area===area)&&S.mode!=='title';q.g.visible=see;if(!see)continue;
     const k=1-Math.exp(-dt*11),ox=q.x,oz=q.z;q.x=lerp(q.x,v.x,k);q.y=lerp(q.y,v.y,k);q.z=lerp(q.z,v.z,k);let da=v.a-q.a;da=Math.atan2(Math.sin(da),Math.cos(da));q.a+=da*k;q.g.position.set(q.x,q.y,q.z);q.g.rotation.y=q.a;
     const mv=clamp(Math.hypot(q.x-ox,q.z-oz)/dt/8,0,1);q.ph+=dt*(4+mv*15);const b=q.part.bod;b.scale.set(1,1,1);b.rotation.x=lerp(b.rotation.x,v.s===2?-1.35:v.s===3?.12:0,k);b.position.y=v.s?0:Math.abs(Math.sin(q.ph))*.09*mv;
     for(let i=0;i<4;i++){const f=i<2;q.part['leg'+i].rotation.x=v.s===1?(f?-.75:.75):v.s===3?(f?-1.35:1.35):v.s===2?Math.sin(S.t*13+(i%3?0:3.14))*.7:Math.sin(q.ph+(i===1||i===2?.5:0)+(f?0:2.6))*.95*mv}
     for(let i=0;i<7;i++)q.part['tail'+i].rotation.set((i?.2:.45)+Math.sin(S.t*2.4-i*.5)*.07,Math.sin(S.t*3-i*.6)*.15,0);q.part.fox_tail.rotation.set(v.s?-1.1:-.74,0,.23+Math.sin(S.t*(2+mv*3))*.13);q.part.sloth_tail.rotation.set(v.s?.48:0,Math.sin(S.t*(2+mv*4))*.23,0);q.part.night_tail.rotation.set(-.1,0,Math.sin(S.t*3)*.09);tumble(q,b,q.part.head,[0,1,2,3].map(i=>q.part['leg'+i]),dt)}}
 function crowd(){const n=MP.peers.size+1;$('fr').textContent=MP.room?MP.room+' · '+(MP.offline?'Reconnecting…':MP.unsynced?'Sync failed':n+(n===1?' cat':' cats')):'';$('frp').hidden=!MP.room;denControls();$('fin').hidden=!!MP.room;$('fon').hidden=!MP.room;$('fcode').textContent=MP.room;$('fcount').textContent=n===1?'Only you so far. Tell your friends the code.':n+' cats are here.'}
 const news=t=>$('fsay').textContent=t;
-function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:roomLocation(S.lv),x:r(P.x),y:r(P.y),z:r(P.z),a:r((mine.flip>0?longWay:q=>q)(Math.atan2(Math.sin(P.a),Math.cos(P.a)))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
+function myState(){const r=v=>Math.round(v*100)/100;return{n:MP.n,c:MP.c,l:S.mode==='title'?0:roomLocation(S.lv),x:r(P.x+(S.lv===VALE?area*90:0)),y:r(P.y),z:r(P.z),a:r((mine.flip>0?longWay:q=>q)(Math.atan2(Math.sin(P.a),Math.cos(P.a)))),s:P.climb?2:P.dash>0?3:P.ground?0:1,o:GOODS.reduce((s,g,i)=>s|(wears(g.id)?1<<i:0),0),e:MP.e,k:MP.k}}
 function send(){
   const ref=MP.ref,now=performance.now();
   if(!ref||MP.offline||(MP.unsynced&&now-MP.at<3000))return;
@@ -1903,18 +2125,19 @@ function gather(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.u?1:0)-(keys.d?1
   $('tj').onpointerdown=e=>{e.preventDefault();joy.jump=true;pressJump()};$('tj').onpointerup=$('tj').onpointercancel=$('tj').onpointerleave=()=>joy.jump=false;$('tp').onpointerdown=e=>{e.preventDefault();pressPounce()};
   const on=()=>{document.body.classList.add('touching');$('touch').hidden=S.mode!=='play'};addEventListener('pointerdown',e=>{if(e.pointerType==='touch')on()});if(matchMedia('(hover:none) and (pointer:coarse)').matches)document.body.classList.add('touching')}
 function show(){const p=S.mode==='play',beat=champion();$('play7').disabled=beat<6;$('play7').lastChild.textContent=beat<6?`Beat all six levels to unlock (${beat} of 6)`:'Stormcrown Peaks. Bring friends!';$('title').hidden=S.mode!=='title';$('hud').hidden=S.mode==='title';$('paused').hidden=S.mode!=='pause';$('won').hidden=$('shop').hidden=$('friends').hidden=true;denControls();$('touch').hidden=!p||!touchy();if(p)document.activeElement?.blur()}
-function begin(n){drop();wake();if(n)setLevel(n);fresh();if(cur===L7)startClimb();S.mode='play';S.hp=maxHp();hud();show()}
+function begin(n){drop();wake();$('hint').style.opacity=0;hintNow='';if(n)setLevel(n);fresh();if(cur===L7)startClimb();S.mode='play';S.hp=maxHp();hud();show()}
 function pause(){S.mode='pause';drop();show();$('resume').focus()}
 function resume(){wake();S.mode='play';P.buf=P.pb=0;show()}
 function mute(){muted=!muted;$('mute2').textContent=muted?'Turn sound on':'Turn sound off';if(master)master.gain.value=muted?0:.5;$('mute').textContent=muted?'Sound off':'Sound on'}
 function toTitle(){drop();setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;S.mode='title';$('hint').style.opacity=0;hintNow='';show()}
 for(const i of['shop1','shop2','shop3'])$(i).onclick=openShop;$('shopx').onclick=show;$('mute2').onclick=mute;
-$('play').onclick=()=>begin(1);$('play2').onclick=()=>begin(2);$('play3').onclick=()=>begin(3);$('play4').onclick=()=>begin(4);$('play5').onclick=()=>begin(5);$('play6').onclick=()=>begin(6);$('play7').onclick=()=>begin(7);$('next').onclick=()=>begin(S.lv+1);$('menu').onclick=$('menu2').onclick=toTitle;$('resume').onclick=resume;$('restart').onclick=$('again').onclick=()=>begin();$('pauseb').onclick=pause;$('mute').onclick=()=>{mute();$('mute').blur()};
+$('play').onclick=()=>begin(1);$('play2').onclick=()=>begin(2);$('play3').onclick=()=>begin(3);$('play4').onclick=()=>begin(4);$('play5').onclick=()=>begin(5);$('play6').onclick=()=>begin(6);$('play7').onclick=()=>begin(7);$('vale').onclick=()=>visitVale();$('homeVale').onclick=()=>visitVale();$('next').onclick=()=>cur===L7?visitVale():begin(S.lv+1);$('menu').onclick=$('menu2').onclick=toTitle;$('resume').onclick=resume;$('restart').onclick=$('again').onclick=()=>S.lv===VALE?visitVale(area):begin();$('pauseb').onclick=pause;$('mute').onclick=()=>{mute();$('mute').blur()};
 
 /* ---------- Loop: fixed steps, so jumps feel the same on every screen ---------- */
 const DT=1/60;
 function tick(){S.t+=DT;
-  if(S.mode==='play'&&S.lv===DEN)moveInDen(DT);
+  if(S.mode==='play'&&S.lv===VALE)gardenTick(DT);
+  else if(S.mode==='play'&&S.lv===DEN)moveInDen(DT);
   else if(S.mode==='play'){S.time+=DT;if(cur===L7)clockTick(DT);world(DT);player(DT);creatures(DT);if(cur===L1)gnash(DT);else if(cur===L2)hush(DT);else if(cur===L3){bluster(DT);frost(DT)}else if(cur===L4){scorch(DT);cinder(DT)}else if(cur===L5){duskwing(DT);heavens(DT)}else if(cur===L6){clatter(DT);tide(DT)}else summit(DT);gadgets(DT);pickups(DT);money(DT);hint();
     if(S.dead){S.dead-=DT;if(S.dead<=0){if(S.hp<=0){S.hp=maxHp();S.ff=Math.max(0,S.ff-10)}spawn();$('fade').style.opacity=0}}}
   else if(S.mode==='win'){S.winT+=DT;P.vx=P.vz=0;P.a=lerp(P.a,Math.atan2(cam.position.x-P.x,cam.position.z-P.z),.05);cur.lampG.forEach((g,i)=>g.visible=S.winT>i*.12);hemi.intensity=Math.min(1,cur.hemi+S.winT*.1);if(cur.bloom)cur.bloom.scale.setScalar(lerp(cur.bloom.scale.x,1.18,.03));pickups(DT);if(S.winT>3.2&&$('won').hidden){$('won').hidden=false;$('touch').hidden=true;$($('next').hidden?'again':'next').focus()}}
@@ -1959,7 +2182,7 @@ function draw(){thin();hideFar();paint();for(const o of hid)o.visible=true;hid.l
 function paint(){if(!fancy){R.render(scene,cam);return}
   R.getDrawingBufferSize(bufSize);const w=Math.max(2,Math.round(bufSize.x*fine)),h=Math.max(2,Math.round(bufSize.y*fine));if(full.width!==w||full.height!==h){full.setSize(w,h);small.forEach((r,i)=>r.setSize(Math.max(1,w>>(i<2?2:3)),Math.max(1,h>>(i<2?2:3))))}
   FX.fxT.value=S.t;R.setRenderTarget(full);R.render(scene,cam);const sh=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
-  const G=GLOW[cur===hollow?0:LV.indexOf(cur)],[s0,s1,s2,s3]=small;brightP.uniforms.t.value=full.texture;brightP.uniforms.k.value=G[0];brightP.uniforms.p.value.set(1/w,1/h);blit(brightP,s0);
+  const G=GLOW[cur===hollow||S.lv===VALE?0:LV.indexOf(cur)],[s0,s1,s2,s3]=small;brightP.uniforms.t.value=full.texture;brightP.uniforms.k.value=G[0];brightP.uniforms.p.value.set(1/w,1/h);blit(brightP,s0);
   const blur=(from,to,x,y)=>{blurP.uniforms.t.value=from.texture;blurP.uniforms.p.value.set(x/from.width,y/from.height);blit(blurP,to)};blur(s0,s1,1,0);blur(s1,s0,0,1);blur(s0,s2,1,0);blur(s2,s3,0,1.4);blur(s3,s2,1.8,0);blur(s2,s3,0,1.8);
   R.setRenderTarget(null);finalP.uniforms.t.value=full.texture;finalP.uniforms.a.value=s0.texture;finalP.uniforms.b.value=s3.texture;finalP.uniforms.g.value=G[1];
   blit(finalP,null);
