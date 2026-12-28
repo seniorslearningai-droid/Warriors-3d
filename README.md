@@ -22,7 +22,7 @@ A gamepad or touch screen can be used too.
 
 - Level one, Fernlight Crossing; level two, Hushwater Hollow; level three, Frostpine Summit; level four, Cinderfall Crater; level five, Starfall Heights; level six, Saltwind Shore
 - Super level, Stormcrown Peaks: unlocks after all six levels are beaten and needs at least two cats in a den. Defeated creatures, coins, fireflies, feathers, gates and boss hits are shared by everyone in the den. Hold both moon stones at once to stun Grimhorn, then everyone pounce
-- Lantern Vale opens after Stormcrown Peaks. Explore the meadow and collect three stars in each portal course, then use its return gate to unlock the next one. Each first clear earns 25 paw coins. The browser saves progress for each player. Friends in the same den can meet in the meadow or in the same course.
+- Lantern Vale opens after Stormcrown Peaks. Each portal leads to a full level without a boss. Collect three stars and reach the return gate to unlock the next portal. Each level has two checkpoints, three optional feathers and a separate best time. Petal Steps has sinking leaves and thorn beds. Glass Lake has ice and falling crystals. Bellcaps has bouncing mushrooms and timed bridges. Sunspire has moving platforms and spinning fire bars. Each first clear earns 25 paw coins. The browser saves progress for each player. Friends in the same den can meet in the meadow or in the same course.
 - Slothpaw does a backflip with Enter while in a den
 - Fireflies, hidden feathers and a boss in each level
 - Fancy graphics (glowing light, moving water and lava, swaying grass) with an on/off button on the main and pause menus

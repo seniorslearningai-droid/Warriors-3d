@@ -86,7 +86,14 @@ body.inDen #hud>div:not(#frp){display:none}
 @media(max-height:510px){.inDen #says:before{display:none}.inDen #says{bottom:6px;top:auto;gap:3px;padding:4px}.inDen #says button{font-size:12px;min-height:34px;padding:4px 7px}}
 @media(max-width:380px){.inDen #fr{font-size:12px}.inDen #fr:before{content:''}.inDen #hud{gap:3px}}
 #vale{background:#95f1cb;color:#232747}
- .inVale #hud>div:not(#valeStatus):not(#frp){display:none}
+ .inVale:not(.portalRun) #hud>div:not(#valeStatus):not(#frp){display:none}
+ .portalRun #hud{gap:6px;font-size:15px}
+ .portalRun #hud>div{padding:4px 10px}
+ @media(max-width:1150px){.portalRun #hud #homeVale{display:none}}
+ .portalRun #valeStatus{position:relative;overflow:hidden;padding-bottom:7px}
+ .portalRun #valeStatus:after{content:'';position:absolute;left:0;bottom:0;height:4px;background:#ffd166;width:var(--progress,0%)}
+ @media(max-width:700px){.portalRun #hud>div{min-height:32px;padding:3px 7px}.portalRun #hud #valeStatus{font-size:13px}.portalRun #hud #clock{display:flex!important}}
+
  .inVale #hud{flex-wrap:wrap}
  .inVale #hud #homeVale{background:#ffdb7a;color:#292039}
  .inVale #hint{font-size:15px;max-width:86vw}
@@ -122,7 +129,7 @@ body.inDen #hud>div:not(#frp){display:none}
   <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="play3" hidden>Level three<small>Frostpine Summit</small></button><button id="play4" hidden>Level four<small>Cinderfall Crater</small></button><button id="play5" hidden>Level five<small>Starfall Heights</small></button><button id="play6" hidden>Level six<small>Saltwind Shore</small></button><button id="play7" hidden disabled>Super level<small>Beat all six levels to unlock</small></button><button id="vale" hidden>Lantern Vale<small>Explore the portals</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button><button class="returnDen" hidden>Back to den</button><button id="fr1" hidden>Play with friends<small>Share a den code</small></button></div>
   <dl><dt>Move</dt><dd class="kb">WASD or arrow keys</dd><dd class="tc">Left stick</dd><dt>Jump</dt><dd class="kb">Space, Z or left click. Hold to go higher</dd><dd class="tc">Jump button, hold to go higher</dd><dt>Pounce</dt><dd class="kb">Shift, J or right click, also in the air</dd><dd class="tc">Pounce button, also in the air</dd><dt>Climb</dt><dd>Run into ivy</dd></dl>
 </section>
-<section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="restart" class="quiet">Start the level over</button><button class="returnDen" hidden>Back to den</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
+<section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="exitPortal" hidden>Back to meadow</button><button id="restart" class="quiet">Start the level over</button><button class="returnDen" hidden>Back to den</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
 <section id="shop" hidden><header><h2>Pocket's Trading Stump</h2><p id="purse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d9683f"/><circle cx="12" cy="12" r="9" fill="#f0905f"/><g fill="#fff0d6"><ellipse cx="12" cy="15" rx="4" ry="3.2"/><circle cx="6.8" cy="11" r="1.7"/><circle cx="10" cy="7.8" r="1.8"/><circle cx="14" cy="7.8" r="1.8"/><circle cx="17.2" cy="11" r="1.7"/></g></svg><span id="sc">0</span> paw coins</p></header><p>Pocket the magpie swaps treasures for paw coins. Find them in every level, bop creatures for one each, and beat a boss for ten.</p><ul id="goods"></ul><button id="shopx">Back</button></section>
 <section id="friends" class="panel" hidden><div><h2>Play with friends</h2>
 <div id="fin"><p>Share a code to meet in a tree den. Use the speech buttons to suggest a level, then each choose that level.</p><label for="fname">Your cat's name<select id="fname"></select></label><button id="fnew">Make a new den</button><form id="fjoin"><label for="fkey">Or enter a friend's code<input id="fkey" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button>Join</button></form></div>
@@ -588,7 +595,7 @@ const row=(s,n,m=3)=>[0,1,2,3].slice(0,m).map(i=>s.replace('?',i<n?'':'off')).jo
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const got=()=>feathers.filter(f=>f.got).length;
 const bossOf=()=>[boar,owl,bear,newt,moth,herm,grim][LV.indexOf(cur)],GOAL=['Lantern Tree','Heartroot','Dawn Beacon','Great Hearth','Moon Lantern','Harbour Light','Storm Lantern'];
-function hud(){if(S.lv===DEN||S.lv===VALE)return;$('lives').innerHTML=row(flame,S.hp,maxHp());$('pc').textContent=W.coins;$('ff').textContent=S.ff;$('fe').innerHTML=row(quill,got());[...$('boss').querySelectorAll('i')].forEach((e,i)=>e.className=i<bossOf().hp?'':'off')}
+function hud(){if(S.lv===DEN||S.lv===VALE&&!area)return;$('lives').innerHTML=row(flame,S.hp,maxHp());$('pc').textContent=W.coins;$('ff').textContent=S.ff;$('fe').innerHTML=row(quill,got());if(S.lv===VALE)return;[...$('boss').querySelectorAll('i')].forEach((e,i)=>e.className=i<bossOf().hp?'':'off')}
 const touchy=()=>document.body.classList.contains('touching');
 const HINTS=[[-9,5,'Follow the fireflies into the wildwood'],[5,10,()=>touchy()?'Hold Jump to leap higher':'Hold Space or left click to leap higher'],[10,19,'Land on beetles to bop them'],[27,33,()=>`Need more reach? Press ${touchy()?'Pounce':'Shift'} in mid-air`],[50,59,()=>`Thornbacks are spiny on top. Press ${touchy()?'Pounce':'Shift'} to bowl them over`],[69,75.2,'Run into the ivy and keep pushing to climb'],[106,113,'Orange leaves sink. Keep moving'],[128,136,'Mind the logs. Jump them or sidestep']];
 let hintNow='';
@@ -607,7 +614,7 @@ function setLevel(n){
   for(const q of MP.peers.values())clearSpeech(q,q.g);
   use(n===VALE?gardens[area]:n===DEN?hollow:LV[n-1]);S.lv=n;LV.forEach(L=>L===cur?scene.add(L.root):scene.remove(L.root));const k=sky.children,u=k[0].material.uniforms;['a','b','c'].forEach((q,i)=>u[q].value.set(cur.sky[i]));k[1].material.color.copy(C(cur.disc));cur.hills.forEach((h,i)=>k[2+i].material.color.copy(C(h)));
   scene.fog.color.set(cur.fog);hemi.color.copy(C(cur.hemiC[0]));hemi.groundColor.copy(C(cur.hemiC[1]));sun.color.copy(C(cur.sunC));sun.intensity=cur.sunI;tailLight.intensity=cur.tail;$('boss').firstChild.nodeValue=cur.boss;const hearts=cur.hearts||3,bar=$('boss').lastElementChild;bar.innerHTML='<i></i>'.repeat(hearts);bar.style.gridTemplateColumns=`repeat(${hearts},1fr)`}
-function fresh(){Object.assign(S,{time:0,hp:3,ff:0,cp:-1,fight:false,beaten:false,winT:0,combo:0});coins.forEach(c=>{c.got=false;[c.x,c.y,c.z]=c.o});flies.forEach(f=>{[f.x,f.y,f.z]=f.o;f.live=false;f.got=!!f.spare;f.s.visible=!f.spare});feathers.forEach(f=>{f.got=false;f.g.visible=true});foes.forEach(f=>{f.dead=0;f.g.visible=true;f.g.rotation.set(0,0,0);f.g.scale.setScalar(1);f.x=f.hx;f.z=f.hz});logs.forEach(l=>{l.on=false;l.g.visible=false});cps.forEach(c=>{c.lit=false;c.g.visible=false;c.m.color.copy(C('#59608c'));c.m.emissive.set(0)});cur.lampM.emissive.set(0);cur.lampM.color.copy(C('#6b6f96'));cur.lampG.forEach(g=>g.visible=false);hemi.intensity=cur.hemi;cur.bloom?.scale.setScalar(.8);shards.forEach(q=>{q.s='hang';q.h=9.5;q.t=1});wall.forEach(w=>w.s.on=w.g.visible=true);spawn()}
+function fresh(){Object.assign(S,{time:0,hp:3,ff:0,cp:-1,fight:false,beaten:false,winT:0,combo:0});coins.forEach(c=>{c.got=false;[c.x,c.y,c.z]=c.o});flies.forEach(f=>{[f.x,f.y,f.z]=f.o;f.live=false;f.got=!!f.spare;f.s.visible=!f.spare});feathers.forEach(f=>{f.got=false;f.g.visible=true});foes.forEach(f=>{f.dead=0;f.g.visible=true;f.g.rotation.set(0,0,0);f.g.scale.setScalar(1);f.x=f.hx;f.z=f.hz});logs.forEach(l=>{l.on=false;l.g.visible=false});cps.forEach(c=>{c.lit=false;c.g.visible=false;c.m.color.copy(C('#59608c'));c.m.emissive.set(0)});if(cur.lampM){cur.lampM.emissive.set(0);cur.lampM.color.copy(C('#6b6f96'))}cur.lampG.forEach(g=>g.visible=false);hemi.intensity=cur.hemi;cur.bloom?.scale.setScalar(.8);shards.forEach(q=>{q.s='hang';q.h=9.5;q.t=1});wall.forEach(w=>w.s.on=w.g.visible=true);spawn()}
 function light(i){S.cp=i;for(let k=0;k<=i;k++){const c=cps[k];c.lit=true;c.g.visible=true;c.m.color.copy(C('#ffd166'));c.m.emissive.copy(C('#c98a20'))}}
 function hurt(fx,fz){if(P.inv>0||S.dead||S.mode!=='play')return;S.hp--;P.inv=1.6;S.shake=calm?0:.35;sfx.hit();puff(P.x,P.y+.7,P.z,8,'#ff9f5a');const l=Math.hypot(P.x-fx,P.z-fz)||1;P.vx=(P.x-fx)/l*8;P.vz=(P.z-fz)/l*8;P.vy=7;P.lock=.3;P.dash=0;P.climb=false;hud();if(S.hp<=0)faint()}
 function faint(){if(S.dead)return;S.dead=.9;$('fade').style.opacity=1}
@@ -650,7 +657,7 @@ function player(dt){
     if(P.vy<=0&&y0>=s.top-(s.bounce?1.1:.14)-Math.abs(s.dy)&&P.y<=s.top){P.y=s.top;if(s.bounce){P.vy=s.bounce;P.dashed=false;P.cut=false;s.pop=1;sfx.boing();puff(P.x,P.y,P.z,8,'#f2a0b5');P.ground=null;break}
       if(!was&&P.vy<-6){P.sq=.28;puff(P.x,P.y+.05,P.z,4,'#ffe9d2',1.8)}P.vy=0;P.ground=s;P.ride=s.raft||s.path||s.tour?s:null;if(P.dash<=0)P.dashed=false}
     else if(P.vy>0&&y0+PH<=s.top-s.h+.12&&P.y+PH>s.top-s.h){P.y=s.top-s.h-PH;P.vy=0}}
-  if(S.lv!==VALE&&P.y<-1.7&&!S.dead){puff(P.x,-1.7,P.z,16,cur.splash||'#cfe4ff',5,.22);sfx.thud();S.hp--;hud();faint()}
+  if((S.lv!==VALE||area)&&P.y<-1.7&&!S.dead){puff(P.x,-1.7,P.z,16,cur.splash||'#cfe4ff',5,.22);sfx.thud();S.hp--;hud();faint()}
 }
 
 /* ---------- Everything else that moves ---------- */
@@ -663,6 +670,7 @@ function world(dt){
     if(s.move){const v=Math.sin(nowT()*s.w)*s.a;if(s.move==='x'){const n=s.x0+v;s.dx=n-s.x;s.x=n}else{const n=s.y0+v;s.dy=n-s.top;s.top=n}}
     if(s.drop){const on=P.ground===s,o=s.top;s.hold=on?(s.hold||0)+dt:0;s.top=on?s.top-(s.hold>.35?2.4:.3)*dt:Math.min(s.y0,s.top+3*dt);s.dy=s.top-o}
     if(s.mesh){if(s.bounce){s.pop=(s.pop||0)*Math.exp(-dt*6);const q=Math.sin(s.pop*14)*s.pop*.35;s.mesh.scale.set(1+q,1-q,1+q)}else{s.mesh.position.set(s.x,s.top,s.z);if(s.drop&&P.ground===s)s.mesh.rotation.z=Math.sin(S.t*22)*.025}}}
+  if(S.lv===VALE)return;
   for(const g of[cur.gateIn,cur.gateOut]){g.s.on=g===cur.gateIn?S.fight&&cur!==L7:!S.beaten;g.up=lerp(g.up,g.s.on?1:0,1-Math.exp(-dt*7));g.g.scale.y=Math.max(g.up,.001);g.g.visible=g.up>.02}
 }
 function creatures(dt){
@@ -684,7 +692,7 @@ function creatures(dt){
   for(const l of logs){if(!l.on)continue;l.z+=6.2*dt;if(l.z>-128){l.vy-=25*dt;l.y+=l.vy*dt}l.g.rotation.x+=10*dt;l.g.position.set(l.x,l.y,l.z);if(l.y<-3){l.on=false;l.g.visible=false}
     if(Math.abs(P.x-l.x)<2.2&&Math.abs(P.z-l.z)<.8&&P.y<l.y+.5&&P.y+PH>l.y-.6)hurt(P.x,l.z-1)}
   // Checkpoints
-  if(P.ground)cps.forEach((c,i)=>{if(i>S.cp&&d>c.d-1&&d<c.d+22&&P.y>c.y-1){light(i);S.hp=maxHp();hud();sfx.lit();puff(c.x,c.y+1.3,-c.d,10,'#ffd166')}});
+  if(P.ground)cps.forEach((c,i)=>{if(i>S.cp&&d>c.d-1&&d<c.d+22&&P.y>c.y-1){light(i);S.hp=maxHp();hud();if(S.lv===VALE){notice='Checkpoint '+(i+1)+' of 2 · Health restored';noticeUntil=S.t+1.8}sfx.lit();puff(c.x,c.y+1.3,-c.d,10,'#ffd166')}});
 }
 function reward(x,z){earn(10);S.fight=false;S.beaten=true;$('boss').hidden=true;sfx.feather();for(let i=0;i<10;i++){const f=flies.find(f=>f.spare&&!f.live);if(f){f.live=true;f.got=false;f.s.visible=true;f.x=x+Math.cos(i*.63)*3;f.z=z+Math.sin(i*.63)*3;f.y=cur.goal.y+1}}}
 function gnash(dt){
@@ -1487,7 +1495,7 @@ function pickups(dt){S.comboT-=dt;if(S.comboT<0)S.combo=0;
   for(const f of flies){if(f.got||f.spare&&!f.live)continue;if(wears('magnet')&&!S.dead){const dx=P.x-f.x,dy=P.y+.6-f.y,dz=P.z-f.z,l=Math.hypot(dx,dy,dz);if(l<5){const k=Math.min(1,dt*11/(l||1));f.x+=dx*k;f.y+=dy*k;f.z+=dz*k}}const w=S.t*1.9+f.p;f.s.position.set(f.x+Math.sin(w)*.1,f.y+Math.sin(w*1.3)*.13,f.z);f.s.scale.setScalar(.95+Math.sin(w*2.3)*.16);
     if(Math.hypot(P.x-f.x,P.y+.6-f.y,P.z-f.z)<1.15&&!S.dead){f.got=true;f.s.visible=false;S.ff++;S.combo=Math.min(S.combo+1,12);S.comboT=1;sfx.fly();puff(f.x,f.y,f.z,3,'#ffe9a8',2,.08);if(S.ff%25===0&&S.hp<maxHp()){S.hp++;sfx.lit()}hud()}}
   for(const f of feathers){if(f.got)continue;f.g.rotation.y=S.t*1.8;f.g.position.y=f.y+Math.sin(S.t*2)*.15;if(Math.hypot(P.x-f.x,P.y+.6-f.y,P.z-f.z)<1.4&&!S.dead){f.got=true;f.g.visible=false;sfx.feather();puff(f.x,f.y,f.z,16,'#63d6d0',5);hud()}}
-  if(S.mode==='play'&&S.beaten&&P.ground&&Math.hypot(P.x,P.z-cur.goal.z)<3.6)win()}
+  if(S.lv!==VALE&&S.mode==='play'&&S.beaten&&P.ground&&Math.hypot(P.x,P.z-cur.goal.z)<3.6)win()}
 function win(){S.mode='win';denControls();S.winT=0;cur.lampM.color.copy(C('#ffe9a8'));cur.lampM.emissive.copy(C('#e0a030'));sfx.win();$('hint').style.opacity=0;hintNow='';
   const key=S.lv===1?'wick-best':'wick-best-'+S.lv;let best=null;try{best=+localStorage.getItem(key)||null;if(!best||S.time<best)localStorage.setItem(key,best=S.time)}catch{best=best||S.time}
   const n=got();$('wt').textContent=mmss(S.time);$('wb').textContent=mmss(best);$('wf').textContent=S.ff+' of '+flies.length;$('wq').textContent=n+' of 3';
@@ -1520,7 +1528,9 @@ const look=new THREE.Vector3(),want=new THREE.Vector3(),wl=new THREE.Vector3();l
 function camera(dt){const tall=cam.aspect<1,far=tall?1.4:1;
   if(S.lv===VALE){
     const zoom=area?(tall?1.28:1):Math.max(1.17,Math.min(3.15,1.23/cam.aspect));
-    const lift=area?(P.ground?P.y:Math.max(valeSpawn.top,P.y-1.5)):0;
+    if(camSnap)camY=P.y;
+    if(P.ground||P.y<camY||P.y>camY+3)camY=lerp(camY,P.ground?P.y:P.y>camY+3?P.y-2:P.y,1-Math.exp(-dt*5));
+    const lift=area?camY:0;
     const x=area?P.x*.82:P.x*(tall?.95:.72);
     want.set(x,lift+8.4*zoom,P.z+10.6*zoom);
     wl.set(x,lift+.6,P.z-3.9)
@@ -1546,7 +1556,7 @@ const pawT=new THREE.CanvasTexture(pawC);pawT.encoding=THREE.sRGBEncoding;pawT.c
 const coinG=new THREE.CylinderGeometry(.4,.4,.11,26).rotateX(Math.PI/2),coinF=new THREE.MeshBasicMaterial({map:pawT}),coinM=[M('#d9683f',{glow:'#5a2010'}),coinF,coinF];
 LV.forEach(L=>{L.coinMesh=new THREE.InstancedMesh(coinG,coinM,L.coins.length);L.coinMesh.frustumCulled=false;L.root.add(L.coinMesh)});
 const spin=new THREE.Object3D();
-function money(dt){if(cur===hollow||S.lv===VALE)return;coins.forEach((c,i)=>{const dx=P.x-c.x,dy=P.y+.6-c.y,dz=P.z-c.z,l=Math.hypot(dx,dy,dz);
+function money(dt){if(!cur.coinMesh)return;coins.forEach((c,i)=>{const dx=P.x-c.x,dy=P.y+.6-c.y,dz=P.z-c.z,l=Math.hypot(dx,dy,dz);
     if(!c.got&&!S.dead){if(wears('magnet')&&l<5){const k=Math.min(1,dt*11/l);c.x+=dx*k;c.y+=dy*k;c.z+=dz*k}if(l<1.15){c.got=true;earn(1);puff(c.x,c.y,c.z,4,'#f0905f',2.4,.09)}}
     spin.position.set(c.x,c.y+Math.sin(S.t*2.2+i)*.08,c.z);spin.rotation.y=S.t*2.6+i*.4;spin.scale.setScalar(c.got?0:1);spin.updateMatrix();cur.coinMesh.setMatrixAt(i,spin.matrix)});cur.coinMesh.instanceMatrix.needsUpdate=true}
 
@@ -1601,10 +1611,33 @@ const localLocation=n=>n===9?VALE:n===DEN_SLOT?DEN:n>DEN_SLOT?n-1:n;
 const invites=[...[1,2,3,4,5,6].map(n=>"Let's go to level "+n),"Let's do the super level!"];
 // Lantern Vale is separate from the campaign. A saved Stormcrown win opens it.
 const VALE=DEN+1,paths=[
-  {name:'Petal Steps',x:-8,z:-2,color:'#ff929e',turf:'#92cf78',bark:'#975873',leaves:['#ffb0a1','#ff7f95','#f484ae'],steps:[[-1,0],[1,.4],[2,.8],[0,1.2],[-2,1.6],[0,2]]},
-  {name:'Glass Lake',x:-3,z:-6,color:'#79e8ff',turf:'#9ae3f0',bark:'#5265a5',leaves:['#78cfea','#a7f3eb','#a0adfc'],steps:[[1,.3],[3,.7],[1,.9],[-1,.9],[-3,1.5],[-1,2],[0,2.3]]},
-  {name:'Bellcaps',x:3,z:-6,color:'#c5a0ff',turf:'#b699e3',bark:'#624884',leaves:['#ad8bdd','#db9cfa','#f3beff'],steps:[[-1,0],[-2,3.4],[0,4],[2,4],[3,7.4],[1,8],[-1,8]]},
-  {name:'Sunspire',x:8,z:-2,color:'#ffbf55',turf:'#ffc462',bark:'#985348',leaves:['#ffa157','#f27955','#ffda6b'],steps:[[2,.5],[3,1.3],[1,2],[-1,2.4],[-3,3.1],[-1,3.8],[1,4.6],[0,5.3]]}
+  {name:'Petal Steps',x:-8,z:-2,color:'#ff929e',turf:'#92cf78',bark:'#975873',leaves:['#ffb0a1','#ff7f95','#f484ae']},
+  {name:'Glass Lake',x:-3,z:-6,color:'#79e8ff',turf:'#9ae3f0',bark:'#5265a5',leaves:['#78cfea','#a7f3eb','#a0adfc']},
+  {name:'Bellcaps',x:3,z:-6,color:'#c5a0ff',turf:'#b699e3',bark:'#624884',leaves:['#ad8bdd','#db9cfa','#f3beff']},
+  {name:'Sunspire',x:8,z:-2,color:'#ffbf55',turf:'#ffc462',bark:'#985348',leaves:['#ffa157','#f27955','#ffda6b']}
+];
+// Each row is a stretch between safe clearings. Each entry gives an obstacle and its lane.
+const valeRoutes=[
+  [
+    'flower:-2 leaf:-4 leaf:-1 flower:2 thorns:4 patrol:2 leaf:-1 sink:-4 sink:-2 rise:1 flower:3',
+    'sink:2 sink:5 leaf:3 patrol:0 thorns:-3 rise:-5 glide:-3 leaf:0 sink:3 sink:1 flower:-2',
+    'leaf:-3 sink:-5 rise:-2 thorns:1 patrol:4 sink:2 glide:0 sink:-3 sink:-5 leaf:-2 rise:1 flower:3'
+  ],
+  [
+    'ice:1 ice:4 shard:2 ridge:-1 patrol:-4 ice:-2 ice:1 shard:4 rise:2 ice:-1 ridge:-3',
+    'shard:-2 ice:-5 ice:-3 glide:0 ice:3 patrol:5 shard:2 ice:-1 ridge:-4 shard:-2 ice:1 ridge:3',
+    'ice:3 shard:5 glide:2 ice:-1 shard:-4 patrol:-2 ice:1 ice:4 shard:2 rise:0 shard:-3 ice:-1 ridge:2'
+  ],
+  [
+    'cap:-2 rise:-4 cap:-1 rise:2 patrol:4 bell:2 cap:-1 rise:-3 cap:0 rise:2',
+    'rise:2 cap:5 rise:3 cap:0 rise:-3 patrol:-4 cap:-2 rise:1 bell:3 leaf:1 ridge:-2',
+    'cap:-2 rise:-4 bell:-2 cap:1 rise:4 patrol:2 cap:-1 rise:-4 cap:-2 rise:1 bell:3 leaf:1'
+  ],
+  [
+    'glide:-1 rise:-4 lift:-2 rail:1 patrol:4 glide:2 lift:-1 rise:-4 rail:-2 glide:1 ridge:3',
+    'lift:2 glide:4 rail:1 glide:-2 lift:-5 patrol:-3 rail:0 glide:3 rise:5 lift:2 glide:-1 ridge:-3',
+    'glide:-2 lift:-4 glide:-2 rail:1 rise:4 glide:2 patrol:-1 rail:-4 lift:-2 glide:1 lift:4 glide:2 ridge:-1'
+  ]
 ];
 const gardens=[];
 let area=0,cleared=0,access=false,valeSpawn,notice='',noticeUntil=0;
@@ -1666,48 +1699,164 @@ function buildGarden(id){
     for(let i=0;i<4;i++)star((i-1.5)*1.28,2.8,-10.8,.48,crown);
     tree(0,0,-12,.93,['#ffc96e','#ff9d80','#ffdb83'])
   }else{
+    // Build a full course on first entry, using the same collision and pickup systems as the campaign.
     const style={grass:path.turf,dirt:path.bark,bare:true};
-    floor(0,0,8,7,0,style);
-    path.steps.forEach(([x,y],i)=>{
-      const d=5+i*4.15,bounce=id===3&&(i===0||i===3);
-      if(bounce)mushroom(x,d,y-1);
-      else{
-        const w=id===4?3.1:3.9;
-        if(id===4&&i%2===1){
+    L.sky=[['#524aab','#f5a1ad','#ffdbb7'],['#243975','#5891c4','#c9ecff'],['#151948','#643ea0','#f9a8ce'],['#70315a','#ec6745','#ffcf73']][id-1];
+    L.fog=L.sky[2];L.lampG=[];L.sweepers=[];L.route=[];L.tips=[];
+    const enemies=[['beetle','bat'],['snow','gull'],['bat','beetle'],['coal','cloud']][id-1];
+    const guard=(x,d,y,range,k)=>{
+      const kind=enemies[k%2],flying=['bat','gull','cloud'].includes(kind);
+      foe(kind,x,d,y+(flying?.68:0),range);
+      foes[foes.length-1].v=2.15+k*.14
+    };
+    const sweep=(x,d,y,speed)=>{
+      const g=new THREE.Group();root.add(g);g.position.set(x,y+.42,-d);
+      mesh(cyl,M('#863857'),0,0,0,.42,.86,.42,g);
+      for(const side of [-1,1]){
+        mesh(cyl,M('#f74924',{glow:'#a42b13'}),side*1.53,0,0,.14,3.06,.14,g).rotation.z=Math.PI/2;
+        for(let i=1;i<=4;i++)mesh(kinds.gem[0],M('#ffcc51',{glow:'#d9461a'}),side*i*.76,0,0,.22,.34,.22,g)
+      }
+      L.sweepers.push({g,x,z:-d,y,speed})
+    };
+    const flower=(x,d,y)=>{
+      for(let i=0;i<6;i++){
+        const a=i*Math.PI/3;
+        put('blob',x+.23*Math.cos(a),y+.07,-d+.23*Math.sin(a),.22,.1,.17,path.color,a)
+      }
+      put('dot',x,y+.15,-d,.16,.11,.16,'#ffdb6a')
+    };
+    let y=0,d=1,lastHalf=5;
+    const start=floor(0,d,10,10,0,style);
+    for(const side of [-1,1]){
+      for(let i=0;i<4;i++){
+        const px=side*(4.1+.22*Math.cos(i)),pd=i*2.1-2;
+        if(id===1)flower(px,pd,0);
+        if(id===2)icicles(px,0,-pd,.85,4);
+        if(id===3){
+          put('trunk',px,.35,-pd,.2,.7,.2,'#fff1d5');
+          put('blob',px,.7,-pd,.61,.34,.61,i%2?'#875bcb':'#eb8497');
+          put('lume',px,.97,-pd,.18,.11,.18,'#fff2c8')
+        }
+        if(id===4)put('gem',px,.39,-pd,.3,.91,.3,i%2?'#e95a33':'#ff9d29',0,0,-side*.19)
+      }
+    }
+    L.route.push(start);
+    trail(0,1,1,0,1,5,4);
+    const tip=(from,to,text)=>L.tips.push({from,to,text});
+    const land=(x,w,len,options=style)=>floor(x,d,w,len,y,options);
+    for(let stage=0;stage<3;stage++){
+      const route=valeRoutes[id-1][stage].split(' ');
+      let jumping=false;
+      for(const [index,entry] of route.entries()){
+        const [kind,lane]=entry.split(':'),x=+lane;
+        const half=({cap:1.35,sink:1.55,leaf:1.7,patrol:4.6,rail:3.55,bell:3.5,thorns:3.45,shard:2.3})[kind]||1.85;
+        const gap=jumping?3.95:kind==='cap'?1.75:kind==='patrol'||lastHalf>3?2.1:2.25+stage*.25;
+        d+=lastHalf+gap+half;
+        y+=jumping?3.65:kind==='rise'?1.05:kind==='ridge'?.7:kind==='cap'?-.5:0;
+        jumping=kind==='cap';lastHalf=half;
+        let s;
+        if(kind==='cap'){
+          mushroom(x,d,y-1);s=solids[solids.length-1];
+          tip(d-7,d+1,'Land on the cap, then steer toward the high ledge.')
+        }else if(kind==='leaf'||kind==='sink'){
+          s=leafPad(x,d,half,y,{drop:kind==='sink'});
+          if(kind==='sink')tip(d-5,d+1,'Orange leaves sink. Jump again as soon as you land.')
+        }else if(kind==='lift'||kind==='glide'){
           const deck=new THREE.Group();root.add(deck);
-          mesh(slab(w-.32,w-.32,.35,.65),M('#ffeb96'),x,y-.51,-d,1,1,1,deck);
-          mesh(slab(w-.66,w-.66,1.5,.65),M('#a65568'),x,y-2,-d,1,1,1,deck);
-          L.floors.push(box(x,d,w,w,y,2,{deck,glide:{x,phase:i}}))
+          const w=3.75-stage*.16;
+          mesh(slab(w-.32,3.38,.34,.54),M(path.turf),0,-.5,0,1,1,1,deck);
+          mesh(slab(w-.64,3.1,1.45,.46),M(path.bark),0,-1.95,0,1,1,1,deck);
+          for(const side of [-1,1])mesh(kinds.gem[0],M('#ffe559',{glow:'#e17e25'}),side*(w/2-.25),.17,0,.16,.3,.16,deck);
+          s=box(x,d,w,3.7,y,2,{mesh:deck,move:kind==='lift'?'y':'x',x0:x,y0:y,w:1.36+.21*stage,a:kind==='lift'?.93:1.8+.25*stage});
+          deck.position.set(x,y,-d)
+        }else if(kind==='patrol'){
+          s=land(x,9,2*half,{...style,bare:false});
+          guard(x-1.5,d-1.9,y,1.75,stage);guard(x+1.5,d+1.9,y,1.75,stage+1);
+          thorn(x+(stage%2?2.9:-2.9),d,y,.85);
+          coinRow(x-2,y+1,d+3,x+2,y+1,d+3,5)
+        }else if(kind==='thorns'||kind==='rail'){
+          s=land(x,7.2,2*half);
+          if(kind==='rail'){
+            sweep(x,d,y,(stage===1?-1:1)*(1.65+.23*stage));
+            tip(d-9,d+2,'Jump over the spinning arms or pounce through them.')
+          }else{
+            for(let k=-1;k<=1;k++)thorn(x+k*1.8,d+k*.5,y,.96);
+            trail(x,y+1,d-2,x,y+1,d+2,4,1.4)
+          }
+        }else if(kind==='bell'){
+          s=land(x,6,7);
+          const tiles=[];
+          for(let k=1;k<=3;k++)tiles.push([x+(k===2?(x>0?-2:2):0),d+k*5.35,y,3.35,3.6]);
+          chime(x,d,y,6.4-stage*.65,tiles);
+          tip(d-9,d+15,'Pounce through the gold bell to light the timed bridge.');
+          L.route.push(s,...chimes[chimes.length-1].list.map(tile=>tile.s));
+          d+=16.05;lastHalf=1.8
         }else{
-          const s=floor(x,d,w,w,y,style);
-          if(id===2&&i%2===0){
+          s=land(x,kind==='shard'?5:4.1-stage*.22,half*2);
+          if(kind==='ice'){
             s.ice=true;
-            for(let n=0;n<3;n++)put('rock',x+n*.44-.45,y+.012,-d,.07,.025,.97,'#e9fcff',.48)
+            for(let n=-1;n<=1;n++)put('rock',x+n*.48,y+.012,-d,.065,.024,1.18,'#f4ffff',.45)
           }
-          if(id===1)for(const side of [-1,1]){
-            const px=x+side*1.36,pz=-d+side*1.27;
-            for(let j=0;j<5;j++)put('blob',px+.21*Math.cos(j*1.257),y+.05,pz+.21*Math.sin(j*1.257),.19,.08,.19,path.color);
-            put('dot',px,y+.13,pz,.16,.11,.16,'#ffdb6a')
-          }
+          if(kind==='shard'){shard(x,d,y);tip(d-8,d+1,'Keep moving when the crystal shakes!')}
+          if(id===1)for(const side of [-1,1])flower(x+side*1.22,d-side*.86,y)
+        }
+        if(kind!=='bell')L.route.push(s);
+        if(!s.move&&!s.bounce){
+          const center=-s.z;
+          fly(x,y+1,center-.57);fly(x,y+1,center+.57);
+          if(index%2===1)coin(x,y+1.72,center)
+        }
+        if(index%2===0){
+          const side=index%4?1:-1,px=side*(13+stage);
+          put('rock',px,y-4,-d,3.2,3.8,3.2,path.bark);
+          put('blob',px,y-1,-d,3,.7,3,path.turf);
+          if(id===2)icicles(px,y-1,-d,2.6,8);
+          else tree(px,y-.7,-d,.78,path.leaves)
         }
       }
-      if([1,id===3?4:3,path.steps.length-1].includes(i)){
-        const g=new THREE.Group();root.add(g);g.position.set(x,y+1.12,-d);
-        star(0,0,0,.56,g);const halo=glow(1.07);halo.position.z=-.26;g.add(halo);L.stars.push({g,x,y,z:-d,step:i})
+      // A guarded landing, a side trip for a feather and a star at the far end.
+      d+=lastHalf+2.35+10;
+      const court=land(0,12,20,{...style,bare:false});L.route.push(court);
+      const side=stage%2?-1:1;
+      guard(-2,d-5,y,2.25,stage+1);guard(2,d-1.4,y,2,stage+2);
+      if(id===4)sweep(0,d-4,y,1.7+stage*.3);
+      if(id===2){shard(-3,d-2,y);shard(3,d+1,y)}
+      thorn(-side*3.3,d+1,y,1.2);
+      trail(0,y+1,d-8,0,y+1,d+2,6);
+      coinRing(0,y+1,d-4,3,8);
+      const ledge=side*9.5;
+      floor(ledge,d-2,3,3,y+.9,style);
+      floor(side*13.7,d+1,3.3,3.1,y+2,style);
+      feather(side*13.7,y+3.13,d+1);
+      coin(ledge,y+1.85,d-2);
+      for(const a of [-1,1]){
+        tree(a*5,y,-d-6,.53,path.leaves);
+        mesh(cyl,M(path.bark),a*2,y+1.3,-d-4,.22,2.6,.22,root);
+        mesh(kinds.gem[0],gold,a*2,y+2.9,-d-4,.38,.56,.38,root)
       }
-      const side=i%2?1:-1;
-      island(side*10,d,4,4,y-1.7,4,style);tree(side*10,y-1.7,-d,.65,path.leaves)
+      const g=new THREE.Group();root.add(g);g.position.set(0,y+1.12,-d-4);
+      star(0,0,0,.72,g);g.add(glow(1.23));
+      L.stars.push({g,x:0,y,z:-d-4,step:stage});
+      if(stage<2){checkpoint(0,d+7,y);lastHalf=10}
+      else gate(0,y,-d-8,id-1)
+    }
+    // Low edge markers show the intended takeoff direction without covering a landing.
+    L.route.forEach((s,i)=>{
+      const next=L.route[i+1];
+      if(!next||s.move||s.drop||s.bounce||s.k!=='box'||s.h<1)return;
+      const x=s.x+clamp(next.x-s.x,-s.hx+.75,s.hx-.75);
+      for(const side of [-1,1])put('rock',x+side*.18,s.top+.02,s.z-s.hz+.46,.095,.04,.29,'#fff4cc',side*.72)
     });
-    const last=path.steps[path.steps.length-1],end=6+path.steps.length*4.15;
-    floor(0,end,9,7,last[1],style);gate(0,last[1],-end,id-1)
+    L.end=d+10;
+    L.coinMesh=new THREE.InstancedMesh(coinG,coinM,coins.length);L.coinMesh.frustumCulled=false;root.add(L.coinMesh);
   }
   // Cloud banks and distant tree islands frame the playable platforms.
-  for(let i=0;i<86;i++){
-    const x=rnd(-42,42),z=rnd(-70,13);
-    put('blob',x,rnd(-10,-6),z,rnd(3,7),rnd(2,3.3),rnd(3,7),pick(['#ffdcdb','#eac5ee','#ffe9d5']),rnd(6))
+  for(let i=0;i<(id?230:86);i++){
+    const x=rnd(-42,42),z=rnd(id?-L.end-25:-70,13);
+    put('blob',x,rnd(-10,-6),z,rnd(3,7),rnd(2,3.3),rnd(3,7),pick(id===2?['#9fcdff','#83b5ed','#ccf4ff']:id===3?['#9061ba','#533c91','#6858a7']:id===4?['#ffa875','#ffb95c','#eb7762']:['#ffdcdb','#eac5ee','#ffe9d5']),rnd(6))
   }
-  for(let i=0;i<14;i++){
-    const x=rnd(-48,48),z=-rnd(20,64),y=rnd(0,9);
+  for(let i=0;i<(id?44:14);i++){
+    const x=rnd(-48,48),z=-rnd(20,id?L.end+15:64),y=rnd(0,9);
     if(Math.abs(x)<14)continue;
     put('rock',x,y-3,z,3,3.5,3,'#745680');put('blob',x,y,z,3.6,.8,3.6,'#68b699');
     tree(x,y,z,.6,paths[i%4].leaves)
@@ -1740,46 +1889,93 @@ function visitVale(id=0,message=''){
   if(!access||id>cleared+1||id>paths.length)return;
   drop();wake();area=id;setLevel(VALE);
   Object.assign(S,{mode:'play',time:0,cp:-1,beaten:false,shake:0,fight:false,dead:0});
-  spawn();hemi.intensity=cur.hemi;valeSpawn=cur.floors[0];resetGardenCat();
+  if(area){
+    fresh();S.hp=maxHp();hud();cur.percent=-1;
+    for(const s of solids)if(s.drop){s.top=s.y0;s.hold=0}
+    for(const c of chimes)for(const tile of c.list)tile.s.on=tile.m.visible=false
+  }else spawn();
+  hemi.intensity=cur.hemi;valeSpawn=cur.floors[0];resetGardenCat();
   cur.stars.forEach(s=>s.g.visible=true);notice=message;noticeUntil=S.t+3.6;
   hintNow='';$('hint').style.opacity=0;lightGates();show();send()
 }
-function gardenTick(dt){
-  for(const s of cur.floors)if(s.glide){
-    const x=s.glide.x+Math.sin(S.t*1.5+s.glide.phase)*.95;
-    s.dx=x-s.x;s.x=x;s.deck.position.x=x-s.glide.x
+function finishVale(){
+  const first=area>cleared;
+  S.mode='win';S.winT=0;denControls();sfx.win();$('hint').style.opacity=0;
+  const key='wick-vale-time-'+area;
+  let best=S.time;
+  if(first){cleared=area;earn(25)}
+  try{
+    best=Math.min(best,+localStorage.getItem(key)||Infinity);
+    localStorage.setItem(key,best);
+    if(first)localStorage.setItem('wick-vale',cleared)
+  }catch{}
+  $('wonh').textContent=cur.name+' complete!';
+  $('wonline').textContent=first?(area===4?'All four portals cleared!':paths[area].name+' is open!')+'  +25 paw coins':'All three stars collected.';
+  $('wt').textContent=mmss(S.time);$('wb').textContent=mmss(best);
+  $('wf').textContent=S.ff+' of '+flies.length;$('wq').textContent=got()+' of 3';
+  $('next').hidden=false;$('next').textContent='Back to Lantern Vale';$('again').className='quiet'
+}
+function runPortal(dt){
+  S.time+=dt;world(dt);player(dt);creatures(dt);gadgets(dt);pickups(dt);money(dt);
+  const progress=Math.round(clamp(-P.z/(cur.end-2),0,1)*100);
+  if(progress!==cur.percent){
+    cur.percent=progress;$('valeStatus').style.setProperty('--progress',progress+'%')
   }
-  player(dt);
-  if(!area){P.x=clamp(P.x,-14.6,14.6);P.z=clamp(P.z,-13.1,13.1)}
-  else if(P.y<-1.5){resetGardenCat();sfx.pop()}
-  if(area&&P.ground&&cur.floors.includes(P.ground)&&!P.ground.glide)valeSpawn=P.ground;
-  for(const s of cur.stars)if(s.g.visible){
-    const floor=cur.floors.find(p=>p.z===s.z);
-    s.g.position.x=floor?floor.x:s.x;
-    s.g.position.y=s.y+1.12+.16*Math.sin(S.t*3+s.step);s.g.rotation.y=S.t*2;
-    if(Math.hypot(P.x-s.g.position.x,P.z-s.z)<1.28&&P.y>=s.y-.35&&P.y<s.y+4.3){
-      s.g.visible=false;sfx.feather();puff(P.x,P.y+1,P.z,9,'#ffe674');lightGates()
+  for(const bar of cur.sweepers){
+    const a=bar.g.rotation.y=S.t*bar.speed;
+    const x=P.x-bar.x,z=P.z-bar.z;
+    if(!S.dead&&P.dash<=0&&Math.hypot(x,z)<3.39&&Math.abs(x*Math.sin(a)+z*Math.cos(a))<.56&&P.y<bar.y+.85&&P.y>bar.y-.45)hurt(bar.x,bar.z)
+  }
+  if(S.dead){
+    S.dead-=dt;
+    if(S.dead<=0){
+      if(S.hp<=0){S.hp=maxHp();S.ff=Math.max(0,S.ff-10)}
+      spawn();P.wall=null;P.dashed=false;P.cut=false;
+      for(const c of chimes)for(const tile of c.list)tile.s.on=tile.m.visible=false;
+      notice=S.cp<0?'Try again from the start':'Back at checkpoint '+(S.cp+1);noticeUntil=S.t+1.4
+    }
+    return
+  }
+  const distance=-P.z;
+  for(const star of cur.stars){
+    if(!star.g.visible)continue;
+    star.g.position.y=star.y+1.25+.16*Math.sin(S.t*3+star.step);
+    star.g.rotation.y=.68*Math.sin(S.t*2);
+    if(Math.abs(P.z-star.z)<1.6&&Math.abs(P.x)<2.15&&P.y>star.y-.3&&P.y<star.y+4.3){
+      star.g.visible=false;sfx.feather();puff(P.x,P.y+1,P.z,12,'#ffe674');lightGates();
+      notice=star.step===2?'All three stars! Run through the gate.':'Star '+(star.step+1)+' collected!';noticeUntil=S.t+1.5
     }
   }
-  let text=area?cur.stars.every(s=>!s.g.visible)?'Run through the glowing return gate':[
-    'Jump between the flower islands and collect three stars.',
-    'The blue ice is slippery. Jump to brake.',
-    'Bounce on the mushrooms to reach the high islands.',
-    'Time your jumps onto the moving islands.'
-  ][area-1]:cleared===4?'All four portals are yours to explore!':'Walk into portal '+(cleared+1)+' · '+paths[cleared].name;
+  const nextStar=cur.stars.find(s=>s.g.visible);
+  if(nextStar&&distance>-nextStar.z+1.8){
+    P.z=nextStar.z-1.8;P.vz=Math.max(P.vz,0);
+    notice='Run between the gold posts to collect the star.';noticeUntil=S.t+1
+  }
+  const gate=cur.gates[0];
+  gate.spin.rotation.z=S.t;gate.jewel.rotation.z=.16*Math.sin(3*S.t);
+  if(gate.open&&Math.hypot(P.x-gate.x,P.z-gate.z)<1.4&&Math.abs(P.y-gate.y)<2.8){finishVale();return}
+  const bell=chimes.find(c=>c.t>0&&distance<-c.z+20&&distance>=-c.z-3);
+  const tip=cur.tips.find(t=>distance>=t.from&&distance<t.to);
+  const text=bell?'Bridge fades in '+Math.ceil(bell.t)+'s':S.t<noticeUntil?notice:tip?tip.text:distance<12?[
+    'Leap across the leaves. Pounce through beetles and jump over thorns.',
+    'Brake early on ice. Dodge the falling crystals.',
+    'Bounce high and pounce through the bells to make bridges.',
+    'Time the moving platforms and jump the fiery arms.'
+  ][area-1]:nextStar&&Math.abs(P.z-nextStar.z)<11?'Grab the star between the gold posts.':'';
+  if(hintNow!==text){hintNow=text;$('hint').textContent=text;$('hint').style.opacity=text?1:0}
+}
+function gardenTick(dt){
+  if(area){runPortal(dt);return}
+  player(dt);
+  P.x=clamp(P.x,-14.6,14.6);P.z=clamp(P.z,-13.1,13.1);
+  let text=cleared===4?'All four portals are yours to explore!':'Walk into portal '+(cleared+1)+' · '+paths[cleared].name;
   for(const g of cur.gates){
     g.spin.rotation.z=S.t;g.jewel.rotation.z=.16*Math.sin(3*S.t);
     const d=Math.hypot(P.x-g.x,P.z-g.z);
-    if(d<3.4&&!g.open)text=area?'Find all three stars to light this gate.':'Finish '+paths[g.i-1].name+' to open '+paths[g.i].name;
-    if(d>1.25||Math.abs(P.y-g.y)>2.8||!g.open)continue;
-    sfx.lit();
-    if(!area)return visitVale(g.i+1);
-    if(area<=cleared)return visitVale();
-    cleared=area;earn(25);
-    try{localStorage.setItem('wick-vale',cleared)}catch{}
-    return visitVale(0,(cleared===4?'Lantern Vale complete!':paths[cleared].name+' is open!')+'  +25 paw coins')
+    if(d<3.4&&!g.open)text='Finish '+paths[g.i-1].name+' to open '+paths[g.i].name;
+    if(d<=1.25&&Math.abs(P.y-g.y)<=2.8&&g.open){sfx.lit();return visitVale(g.i+1)}
   }
-  if(!area&&cleared<4){
+  if(cleared<4){
     const goal=paths[cleared],dx=goal.x-P.x,dz=goal.z-P.z;
     if(Math.hypot(dx,dz)>4)text+='  '+['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(Math.atan2(dx,-dz)*4/Math.PI)+8)%8]
   }
@@ -1861,13 +2057,13 @@ function denControls(){
   $('says').hidden=!playing||!MP.room||S.lv===VALE;
   $('levels').hidden=!inside||!playing;
   const exploring=S.lv===VALE;
-  document.body.classList.toggle('inVale',exploring);
-  $('valeStatus').hidden=!exploring;$('homeVale').hidden=!exploring||!area||!playing;
+  document.body.classList.toggle('inVale',exploring);document.body.classList.toggle('portalRun',exploring&&!!area);
+  $('valeStatus').hidden=!exploring;$('homeVale').hidden=!exploring||!area||!playing;$('exitPortal').hidden=!exploring||!area;
   $('vale').hidden=!access;
   $('restart').hidden=inside||(exploring&&!area);
-  $('restart').textContent=exploring?'Restart this course':'Start the level over';
+  $('restart').textContent=exploring?'Restart this level':'Start the level over';
   if(!exploring&&S.mode!=='play')$('hint').style.opacity=0;
-  if(exploring){$('hint').style.opacity=playing?1:0}
+  if(exploring){$('hint').style.opacity=playing&&hintNow?1:0}
 
   for(const b of document.querySelectorAll('.returnDen'))b.hidden=!MP.room||inside;
   $('says').innerHTML=(inside?invites:SAY).map((s,i)=>`<button data-i="${i}">${s}</button>`).join('')+(MP.room&&MP.n===SLOTH?'<button data-i="flip">Backflip!</button>':'');
@@ -2132,7 +2328,7 @@ function resume(){wake();S.mode='play';P.buf=P.pb=0;show()}
 function mute(){muted=!muted;$('mute2').textContent=muted?'Turn sound on':'Turn sound off';if(master)master.gain.value=muted?0:.5;$('mute').textContent=muted?'Sound off':'Sound on'}
 function toTitle(){drop();setLevel(1);fresh();P.a=.25;P.inv=0;P.y=0;S.mode='title';$('hint').style.opacity=0;hintNow='';show()}
 for(const i of['shop1','shop2','shop3'])$(i).onclick=openShop;$('shopx').onclick=show;$('mute2').onclick=mute;
-$('play').onclick=()=>begin(1);$('play2').onclick=()=>begin(2);$('play3').onclick=()=>begin(3);$('play4').onclick=()=>begin(4);$('play5').onclick=()=>begin(5);$('play6').onclick=()=>begin(6);$('play7').onclick=()=>begin(7);$('vale').onclick=()=>visitVale();$('homeVale').onclick=()=>visitVale();$('next').onclick=()=>cur===L7?visitVale():begin(S.lv+1);$('menu').onclick=$('menu2').onclick=toTitle;$('resume').onclick=resume;$('restart').onclick=$('again').onclick=()=>S.lv===VALE?visitVale(area):begin();$('pauseb').onclick=pause;$('mute').onclick=()=>{mute();$('mute').blur()};
+$('play').onclick=()=>begin(1);$('play2').onclick=()=>begin(2);$('play3').onclick=()=>begin(3);$('play4').onclick=()=>begin(4);$('play5').onclick=()=>begin(5);$('play6').onclick=()=>begin(6);$('play7').onclick=()=>begin(7);$('vale').onclick=()=>visitVale();$('exitPortal').onclick=$('homeVale').onclick=()=>visitVale();$('next').onclick=()=>cur===L7||S.lv===VALE?visitVale():begin(S.lv+1);$('menu').onclick=$('menu2').onclick=toTitle;$('resume').onclick=resume;$('restart').onclick=$('again').onclick=()=>S.lv===VALE?visitVale(area):begin();$('pauseb').onclick=pause;$('mute').onclick=()=>{mute();$('mute').blur()};
 
 /* ---------- Loop: fixed steps, so jumps feel the same on every screen ---------- */
 const DT=1/60;
