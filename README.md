@@ -26,6 +26,7 @@ A gamepad or touch screen can be used too.
 - Lantern Vale opens after Stormcrown Peaks. Each portal leads to a full level without a boss. Collect three stars and reach the return gate to unlock the next portal. Each level has two checkpoints, three optional feathers and a separate best time. Petal Steps has sinking leaves and thorn beds. Glass Lake has ice and falling crystals. Bellcaps has bouncing mushrooms and timed bridges. Sunspire has moving platforms and spinning fire bars. Each first clear earns 25 paw coins. The browser saves progress for each player. Friends in the same den can meet in the meadow or in the same course.
 - Slothpaw does a backflip with Enter while in a den
 - Fireflies, hidden feathers and a boss in each level
+- Fullscreen button on the main menu, on the pause menu and in the corner while playing, or press G (Esc leaves fullscreen)
 - Fancy graphics (glowing light, moving water and lava, swaying grass) with an on/off button on the main and pause menus
 - Paw coins to spend on outfits, tail glows and powers
 - Play with friends: share a six-character den code, up to 12 cats, with no typed names or chat
