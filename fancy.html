@@ -127,7 +127,7 @@ body.inDen #hud>div:not(#frp){display:none}
   <h1>Warriors of the Wildwood</h1>
   <p>The Lantern Tree has gone dark. Goldpelt, the only cat with a light in his tail, sets out to carry the fireflies home.</p>
   <div class="picks"><button id="play" disabled>Waking the forest…</button><button id="play2" hidden>Level two<small>Hushwater Hollow</small></button><button id="play3" hidden>Level three<small>Frostpine Summit</small></button><button id="play4" hidden>Level four<small>Cinderfall Crater</small></button><button id="play5" hidden>Level five<small>Starfall Heights</small></button><button id="play6" hidden>Level six<small>Saltwind Shore</small></button><button id="play7" hidden disabled>Super level<small>Beat all six levels to unlock</small></button><button id="vale" hidden>Lantern Vale<small>Explore the portals</small></button><button id="shop1" hidden>Trading Stump<small>Spend your paw coins</small></button><button class="returnDen" hidden>Back to den</button><button id="fr1" hidden>Play with friends<small>Share a den code</small></button></div>
-  <dl><dt>Move</dt><dd class="kb">WASD or arrow keys</dd><dd class="tc">Left stick</dd><dt>Jump</dt><dd class="kb">Space, Z or left click. Hold to go higher</dd><dd class="tc">Jump button, hold to go higher</dd><dt>Pounce</dt><dd class="kb">Shift, J or right click, also in the air</dd><dd class="tc">Pounce button, also in the air</dd><dt>Climb</dt><dd>Run into ivy</dd></dl>
+  <dl><dt>Move</dt><dd class="kb">WASD or arrow keys. Q and E run diagonally</dd><dd class="tc">Left stick</dd><dt>Jump</dt><dd class="kb">Space, Z or left click. Hold to go higher</dd><dd class="tc">Jump button, hold to go higher</dd><dt>Pounce</dt><dd class="kb">Shift, J or right click, also in the air</dd><dd class="tc">Pounce button, also in the air</dd><dt>Climb</dt><dd>Run into ivy</dd></dl>
 </section>
 <section id="paused" class="panel" hidden><div><h2>Catnap</h2><p>The forest will wait.</p><button id="resume">Keep going</button><button id="exitPortal" hidden>Back to meadow</button><button id="restart" class="quiet">Start the level over</button><button class="returnDen" hidden>Back to den</button><button id="fr2" class="quiet">Play with friends</button><button id="shop2" class="quiet">Visit the Trading Stump</button><button id="mute2" class="quiet">Turn sound off</button><button id="menu" class="quiet">Choose a level</button></div></section>
 <section id="shop" hidden><header><h2>Pocket's Trading Stump</h2><p id="purse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d9683f"/><circle cx="12" cy="12" r="9" fill="#f0905f"/><g fill="#fff0d6"><ellipse cx="12" cy="15" rx="4" ry="3.2"/><circle cx="6.8" cy="11" r="1.7"/><circle cx="10" cy="7.8" r="1.8"/><circle cx="14" cy="7.8" r="1.8"/><circle cx="17.2" cy="11" r="1.7"/></g></svg><span id="sc">0</span> paw coins</p></header><p>Pocket the magpie swaps treasures for paw coins. Find them in every level, bop creatures for one each, and beat a boss for ten.</p><ul id="goods"></ul><button id="shopx">Back</button></section>
@@ -633,7 +633,7 @@ const floorAt=(x,z,y,r=.1)=>{let t=-99;for(const s of solids)if(s.on&&s.top<=y+.
 const floaty=()=>cur.beams?.some(b=>((P.x-b.x)/b.rx)**2+((P.z-b.z)/b.rz)**2<1)?.36:1;
 function player(dt){
   if(P.ground){P.x+=P.ground.dx;P.y+=P.ground.dy;P.z+=P.ground.dz}
-  P.buf-=dt;P.pb-=dt;P.inv-=dt;P.lock-=dt;P.coy=P.ground?.1:P.coy-dt;if(P.ground||P.climb)P.hop=false;
+  edgeLeap(dt);P.buf-=dt;P.pb-=dt;P.inv-=dt;P.lock-=dt;P.coy=P.ground?.1:P.coy-dt;if(P.ground||P.climb)P.hop=false;
   let ix=I.x,iz=-I.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}if(P.lock>0||S.dead)ix=iz=0;
   // Pounce
   if(P.pb>0&&!P.dashed&&P.dash<=0&&P.lock<=0&&!S.dead){if(il>.2)P.a=Math.atan2(ix,iz);P.dash=.26;P.dashed=true;P.pb=0;P.vy=P.ground?3.2:3.6;P.climb=false;P.ground=null;P.coy=0;sfx.pounce();puff(P.x,P.y+.3,P.z,5,'#ffe9d2',2)}
@@ -2303,18 +2303,36 @@ for(const i of['fr1','fr2'])$(i).onclick=openFriends;
 addEventListener('keydown',e=>{const m=/^Digit([1-7])$/.exec(e.code);if(m&&!e.repeat&&S.mode==='play')emote(m[1]-1)});
 
 /* ---------- Input ---------- */
-const map={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',ShiftLeft:'p',ShiftRight:'p',KeyJ:'p',KeyX:'p',KeyZ:'j',KeyK:'j',KeyC:'j',Enter:'j'};
-const pressJump=()=>P.buf=.13,pressPounce=()=>P.pb=.13;
+const map={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'j',ShiftLeft:'p',ShiftRight:'p',KeyJ:'p',KeyX:'p',KeyZ:'j',KeyK:'j',KeyC:'j',Enter:'j',KeyQ:'ul',KeyE:'ur',Numpad4:'l',Numpad6:'r',Numpad8:'u',Numpad2:'d',Numpad5:'d',Numpad7:'ul',Numpad9:'ur',Numpad0:'j'};
+// Many keyboards cannot send two arrows and Space at once: the jump key never arrives. Learn which pairs do work here,
+// and until a pair is proven, help it along at the edge of a platform.
+const held=new Set(),let_go={},proven=new Set((()=>{try{return JSON.parse(localStorage.getItem('goldpelt-keys')||'[]')}catch{return[]}})());
+let carry='';
+function corner(){const c=[...held].filter(c=>'lrud'.includes(map[c]));if(c.length!==2)return'';const s=c.map(i=>map[i]).join('');return/[lr]/.test(s)&&/[ud]/.test(s)?c.sort().join('+'):''}
+function jumpKey(){
+  const pair=corner();
+  if(pair&&!proven.has(pair)){proven.add(pair);try{localStorage.setItem('goldpelt-keys',JSON.stringify([...proven]))}catch{}}
+  // The jump may only get through once an arrow is let go. Keep that arrow for the leap.
+  const kept=[...held].map(c=>map[c]).filter(k=>'lrud'.includes(k));carry='';
+  if(kept.length===1)for(const c in let_go){const k=map[c],across='lr'.includes(k)!=='lr'.includes(kept[0]);const code=[...held].find(q=>map[q]===kept[0]);if(across&&performance.now()-let_go[c]<140&&!proven.has([c,code].sort().join('+'))){carry=k;P.carry=.8}}
+}
+function edgeLeap(dt){
+  P.auto=Math.max(0,(P.auto||0)-dt);if(carry&&((P.carry-=dt)<=0||P.ground&&P.carry<.7||P.climb))carry='';
+  if(P.ground||P.climb||P.vy>0||P.coy<=dt*1.05||P.coy>dt*2.5||P.dash>0||P.lock>0||P.buf>0||S.dead||I.jump)return;
+  const pair=corner();if(!pair||proven.has(pair)||floorAt(P.x+P.vx*.12,P.z+P.vz*.12,P.y,.05)>P.y-1.3)return;
+  P.buf=.05;P.auto=.4;I.jump=true
+}
+const pressJump=()=>{if(!(P.auto>.25))P.buf=.13},pressPounce=()=>P.pb=.13;
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k=map[e.code];if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(S.mode==='play')pause();else if(S.mode==='pause')resume();return}if(e.code==='KeyM'&&!e.repeat)mute();
   if(e.code==='Enter'&&MP.room&&MP.n===SLOTH&&S.mode==='play'){e.preventDefault();if(!e.repeat)backflip();return}
-  if(!k||S.mode!=='play')return;e.preventDefault();if(!e.repeat){if(k==='j')pressJump();if(k==='p')pressPounce()}keys[k]=true});
-addEventListener('keyup',e=>{const k=map[e.code];if(k)keys[k]=false});
+  if(!k||S.mode!=='play')return;e.preventDefault();held.add(e.code);if(!e.repeat){delete let_go[e.code];if(k==='j'){jumpKey();pressJump()}if(k==='p')pressPounce()}keys[k]=true});
+addEventListener('keyup',e=>{const k=map[e.code];if(!k)return;if(held.delete(e.code))let_go[e.code]=performance.now();keys[k]=[...held].some(c=>map[c]===k)});
 // Mouse buttons jump and pounce too: many keyboards cannot send two arrows and Space together.
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||S.mode!=='play')return;if(e.button===0){joy.jump=true;pressJump()}else if(e.button===2)pressPounce()});
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&e.button===0)joy.jump=false});canvas.addEventListener('contextmenu',e=>e.preventDefault());
-const drop=()=>{for(const k in keys)keys[k]=false;joy.x=joy.y=0;joy.jump=false};
+const drop=()=>{held.clear();carry='';P.auto=0;for(const k in keys)keys[k]=false;joy.x=joy.y=0;joy.jump=false};
 addEventListener('blur',()=>{drop();if(S.mode==='play')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='play')pause()});
-function gather(){let x=(keys.r?1:0)-(keys.l?1:0)+joy.x,y=(keys.u?1:0)-(keys.d?1:0)+joy.y,j=keys.j||joy.jump;
+function gather(){const is=k=>keys[k]||carry===k||(k==='u'?keys.ul||keys.ur:k==='l'?keys.ul:k==='r'&&keys.ur)?1:0;let x=is('r')-is('l')+joy.x,y=is('u')-is('d')+joy.y,j=keys.j||joy.jump||P.auto>.05;
   const g=[...(navigator.getGamepads?.()||[])].find(Boolean);if(g){const b=i=>!!g.buttons[i]?.pressed,dz=v=>Math.abs(v||0)>.2?v:0;x+=dz(g.axes[0])+(b(15)?1:0)-(b(14)?1:0);y-=dz(g.axes[1])-(b(12)?1:0)+(b(13)?1:0);const n={a:b(0),p:b(2)||b(1),s:b(9)};if(n.a&&!padPrev.a){if(S.mode==='title'&&!$('play').disabled)begin(1);else pressJump()}if(n.p&&!padPrev.p)pressPounce();if(n.s&&!padPrev.s)S.mode==='play'?pause():S.mode==='pause'&&resume();j=j||n.a;padPrev=n}
   I.x=clamp(x,-1,1);I.y=clamp(y,-1,1);I.jump=!!j}
 {const st=$('stick'),nub=st.firstElementChild;let id=null;const mv=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/46,y=(e.clientY-r.top-r.height/2)/46;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=-y;nub.style.transform=`translate(${x*38}px,${y*38}px)`};
@@ -2396,7 +2414,7 @@ function boot(d){d=d||{};dress();$('shop1').hidden=false;$('fr1').hidden=$('fr2'
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S.mode==='play'||S.mode==='pause'?{lv:S.lv,cp:S.cp,time:S.time,ff:S.ff,b:S.beaten,f:flies.flatMap((f,i)=>f.got?[i]:[]),q:feathers.flatMap((f,i)=>f.got?[i]:[])}:{});
 hot?.ready?hot.ready(boot):boot(hot?.data);
-window.wick={myLook,cat,setLook,draw,get quality(){return quality},S,P,I,boar,owl,bear,newt,moth,herm,nuts,bubs,surfs,grim,TEAM,B7,L7,clock7,moons,gates7,falls,pack7,gotWorld,packed,unpacked,twin,backflip,mine,lamps,dusts,zaps,comet,lane,fires,jets,bars,surge,shots,waves,balls,walls:wall,logs,get foes(){return foes},get flies(){return flies},get feathers(){return feathers},get solids(){return solids},get geysers(){return geysers},get chimes(){return chimes},get shards(){return shards},raft:L2.raft,W,MP,gotPeer,emote,crowd,myState,trade,openShop,get coins(){return coins},tick,begin,pressJump,pressPounce,R,scene,cam};// handy for playtesting from the console
+window.wick={myLook,cat,setLook,draw,get quality(){return quality},S,P,I,boar,owl,bear,newt,moth,herm,nuts,bubs,surfs,grim,TEAM,B7,L7,clock7,moons,gates7,falls,pack7,gotWorld,packed,unpacked,twin,backflip,mine,lamps,dusts,zaps,comet,lane,fires,jets,bars,surge,shots,waves,balls,walls:wall,logs,get foes(){return foes},get flies(){return flies},get feathers(){return feathers},get solids(){return solids},get geysers(){return geysers},get chimes(){return chimes},get shards(){return shards},raft:L2.raft,W,MP,gotPeer,emote,crowd,myState,trade,openShop,get coins(){return coins},tick,begin,held,proven,gather,floorAt,pressJump,pressPounce,R,scene,cam};// handy for playtesting from the console
 }
 if(!window.THREE)startupError('The 3D library did not download. Check your connection and try again.');
 else try{main()}catch(e){console.error(e);startupError('The game stopped while starting. '+e.message)}

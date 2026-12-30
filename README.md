@@ -11,6 +11,7 @@ Or open `index.html` in a web browser. You need an internet connection, because 
 | Action | Controls |
 |---|---|
 | Move | WASD or arrow keys |
+| Run diagonally | Q (up-left) and E (up-right). Useful on keyboards that cannot send two arrows and Space together |
 | Jump | Space, Z or left click (hold to go higher) |
 | Pounce | Shift, J or right click, also in mid-air |
 | Climb | Run into ivy |
